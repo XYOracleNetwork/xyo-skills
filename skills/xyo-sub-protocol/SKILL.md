@@ -3,7 +3,7 @@ name: xyo-sub-protocol
 description: >-
   Use when drafting, reviewing, or implementing shared wire and verification
   rules for an XYO sub-protocol on XL1. Covers the single WHITEPAPER.md pattern,
-  a worked example, and implementation package boundaries. Chronicle illustrates
+  a worked example, and implementation package boundaries. XYO Chronicle illustrates
   a specification-only repository and Statement Graph an implemented protocol.
 metadata:
   version: 1.1.45 # x-release-please-version
@@ -40,7 +40,7 @@ A draft can ship a portable schema in `schemas/` and example data in `examples/`
 
 ## Two examples of the same pattern
 
-**Parallax Chronicle — specification only.** XL1 carries an operator transaction referencing the root hash of a private commitment. The reader verifies disclosed bodies and signed links against that commitment. Chronicle owns its private wire grammar and inherits XYO's Bound Witness format. In the worked disclosure one planner record is produced and one is declared withheld. Remove block 102 from the modeled chain view and the two endpoint inclusions can still be checked, while accounting for every operator transaction in the interval becomes incomplete. The signatures are real and finality is modeled. This is a worked example in a draft with no verifier package. [White paper §6](https://github.com/XYOracleNetwork/chronicle/blob/4b0302a93f32cc88d94e420a00d32247c1546115/WHITEPAPER.md#6-one-worked-disclosure) · [Disclosure and expected observations](https://github.com/XYOracleNetwork/chronicle/blob/4b0302a93f32cc88d94e420a00d32247c1546115/examples/disclosure.json)
+**XYO Chronicle — specification only.** XL1 carries an operator transaction referencing the root hash of a private commitment. The reader verifies disclosed bodies and signed links against that commitment. Chronicle owns its private wire grammar and inherits XYO's Bound Witness format. In the worked disclosure one planner record is produced and one is declared withheld. Remove block 102 from the modeled chain view and the two endpoint inclusions can still be checked, while accounting for every operator transaction in the interval becomes incomplete. The signatures are real and finality is modeled. This is a worked example in a draft with no verifier package. [White paper §6](https://github.com/XYOracleNetwork/chronicle/blob/2aceb7e722fa4e9905b3139fb02220df7b9b686d/WHITEPAPER.md#6-one-worked-disclosure) · [Disclosure and expected observations](https://github.com/XYOracleNetwork/chronicle/blob/2aceb7e722fa4e9905b3139fb02220df7b9b686d/examples/disclosure.json)
 
 **XL1 Statement Graph — implemented.** A transaction elevates the Claim hash, and the reader must obtain the matching Claim body from that same finalized block. A missing or mismatched carrier stops the scan even if a datalake has a copy. The chain-admitted Claim grammar belongs to `@xyo-network/xl1-protocol` and is re-exported by Statement Graph. Statement Graph owns the rules that turn accepted claims into graph records. Its fold fixtures give expected records and rejection outcomes. For example, a valid single-hash Claim materializes one record. If a Claim names several object hashes and one is absent from the transaction, the entire Claim fails the co-commit rule. [Protocol and package map](https://github.com/XYOracleNetwork/xl1-statement-graph/blob/89441665d1a277182f7b5a777a810d92ad60b7ce/README.md) · [Fold vectors](https://github.com/XYOracleNetwork/xl1-statement-graph/blob/89441665d1a277182f7b5a777a810d92ad60b7ce/packages/schemas/fixtures/fold.json)
 
