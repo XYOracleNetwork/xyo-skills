@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.46](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.45...v1.1.46) (2026-11-30)
+
+
+### Features
+
+* add the xyo-sub-protocol skill ([979874f](https://github.com/XYOracleNetwork/xyo-skills/commit/979874fb8a5937ee3a444ad4d7e7ebee359bca64))
+
 ## [1.1.45](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.44...v1.1.45) (2026-11-25)
 
 
