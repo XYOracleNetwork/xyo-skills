@@ -6,7 +6,7 @@ description: >-
   a worked example, and implementation package boundaries. Chronicle illustrates
   a specification-only repository and Statement Graph an implemented protocol.
 metadata:
-  version: 1.1.45 # x-release-please-version
+  version: 1.1.46 # x-release-please-version
   layer: 10
 ---
 
