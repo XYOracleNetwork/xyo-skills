@@ -1,6 +1,6 @@
 ---
 name: xl1-knowledge
-description: XL1 blockchain development (XYO Layer One). Covers the XL1 chain, datalakes, gateway (generic, browser, and Node — including FinalizedBlockStream), published indexes (payload locators by schema, slash, producer licenses), website integration via @xyo-network/xl1-browser-system and the REST-over-RPC transport rule, identity, and pointers to application substrates (Statement Graph, dapp-kit). Activates when building on XL1, integrating XL1 into a website, working with @xyo-network/xl1-* packages, or developing blockchain-backed applications.
+description: XL1 blockchain development (XYO Layer One). Covers the XL1 chain, datalakes, gateway (generic, browser, and Node — including FinalizedBlockStream), published indexes (payload locators by schema, slash, producer licenses), website integration via @xyo-network/xl1-browser-system and the REST-over-RPC transport rule, identity, shared XL1 protocol/client/browser-wallet test vectors (vectors.protocol.xl1.network), and pointers to application substrates (Statement Graph, dapp-kit). Activates when building on XL1, integrating XL1 into a website, verifying XL1 SDK or mobile/browser wallet compatibility against shared test vectors, working with @xyo-network/xl1-* packages, or developing blockchain-backed applications.
 metadata:
   version: 1.1.45 # x-release-please-version
   layer: 4
@@ -67,3 +67,6 @@ Also covers the trust rules for using an index as a speed layer.
 
 ### [Finalized block stream](gateway.md#finalized-block-stream)
 Read when an indexer or service needs ordered finalized delivery (`FinalizedBlockStream` / `finalizedBlockStreamFromGateway`); prefer it over the deprecated `headUpdated`. A section of [Gateway](gateway.md).
+
+### [Shared Test Vectors](vectors.md)
+Read when verifying cross-SDK XL1 protocol/RPC conformance or browser-wallet (`globalThis.xyo`, `PostMessageRpcTransport`, iOS `WKWebView`, Android `WebView`) compatibility against the published `xl1-protocol`, `xl1-client`, and `xl1-browser` JSON vectors (`https://vectors.protocol.xl1.network`).

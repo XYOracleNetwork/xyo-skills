@@ -1,6 +1,6 @@
 ---
 name: xyo-knowledge
-description: XYO Protocol 2.0 domain knowledge. Covers payloads, bound witnesses, schemas, the module system (archivist, diviner, witness, sentinel, node), accounts, wallets, and protocol best practices. Use before reviewing or approving XYO payload schema names and namespaces, as well as when building on XYO or working with @xyo-network packages. Also routes general XYO repository Git workflows and definition-of-done questions, and xy CLI/toolchain questions such as xy deplint role rules, to the companion ariestools-skills pack.
+description: XYO Protocol 2.0 domain knowledge. Covers payloads, bound witnesses, schemas, the module system (archivist, diviner, witness, sentinel, node), accounts, wallets, shared cross-SDK protocol test vectors (vectors.protocol.xyo.network), and protocol best practices. Use before reviewing or approving XYO payload schema names and namespaces, when verifying cross-SDK protocol conformance against shared test vectors, as well as when building on XYO or working with @xyo-network packages. Also routes general XYO repository Git workflows and definition-of-done questions, and xy CLI/toolchain questions such as xy deplint role rules, to the companion ariestools-skills pack.
 metadata:
   version: 1.1.45 # x-release-please-version
   layer: 3
@@ -50,3 +50,6 @@ Read when working with accounts, wallets, key management, signing, or HD derivat
 
 ### [Protocol Best Practices](best-practices.md)
 Read before reviewing schema names or namespace ownership, and when making design decisions about payload structure, module composition, bound witness discipline, or error handling. Consult this before starting a new XYO-based feature.
+
+### [Shared Test Vectors](vectors.md)
+Read when writing cross-SDK conformance tests or verifying canonical JSON hashing, secp256k1/ML-DSA-65 signatures, BIP-32/39/44/85 wallets, BoundWitness chains, sequences/HURI, or Archivist pagination against the published `xyo-protocol` and `xyo-client` JSON vectors (`https://vectors.protocol.xyo.network`).
