@@ -42,9 +42,7 @@ Run these inside a consumer project that declares `xl1.dapp.json`. Prefer the CL
 | `@xyo-network/dapp-kit-wallet` | Account-bound, **sign-only** XL1 wallet capability — no key derivation, body publishing or broadcast |
 | `@xyo-network/dapp-kit-vitest-config` | Public Vitest preset + opt-in `local-xl1` chain ([testing skill](../xl1-testing/local-chain-dapp-kit-vitest.md)) |
 
-These packages are **published on npm** (3.x line, `LGPL-3.0-only`). All public packages share one family version — install them at the same version. Prefer them over copying host/bootstrap code from the dapp-kit monorepo.
-
-**Not on npm** (private workspace packages in the private dapp-kit repo — XYO-internal; never add them as dependencies): `@xyo-network/dapp-kit-host`, `@xyo-network/dapp-kit-conformance`, `@xyo-network/dapp-kit-test-fixtures`, `@xyo-network/dapp-kit-cloudflare-workerd`.
+These packages are **published on npm** (3.x line, `LGPL-3.0-only`). All public packages share one family version — install them at the same version. Depend only on these published packages, and prefer them over copying host or bootstrap code.
 
 ## Anti-patterns
 

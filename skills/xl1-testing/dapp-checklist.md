@@ -145,7 +145,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] `confirmSubmittedTransaction` calls pass explicit options for non-local networks (e.g., `{ attempts: 30, delay: 10_000 }` for Sequence) — defaults time out before finalization
 - [ ] Seed phrase loads from `.env` via `dotenv/config`; never logged, committed, or echoed to console
 - [ ] Script defaults to a non-mainnet network (e.g., `XL1_NETWORK=sequence`) — explicit override required to point at mainnet
-- [ ] **(if local vitest chain)** Prefer `@xyo-network/dapp-kit-vitest-config` `local-xl1` for public/dapp-kit consumers (its own `apiLocal` installer is also public); use the restricted `@xyo-network/xl1-vitest-config` `apiLocal` harness only when its XYO-internal packages are available — see [dApp Kit Vitest](local-chain-dapp-kit-vitest.md)
+- [ ] **(if local vitest chain)** Use `@xyo-network/dapp-kit-vitest-config` `local-xl1` (or its public `apiLocal` installer for an existing `spec/api-local` layout) — see [dApp Kit Vitest](local-chain-dapp-kit-vitest.md)
 
 **Source:** [Headless Testnet Verification](headless-testnet-verification.md)
 

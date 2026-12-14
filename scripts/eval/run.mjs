@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Eval harness for the xyo-skills stack.
 //
-// Assembles a throwaway Claude-shaped plugin tree under .preview/claude, copies
-// the eval suite into it, and runs `claude plugin eval` against that tree.
+// Assembles a throwaway Claude-shaped plugin tree under .preview/claude (the
+// renderer's --combined layout: one plugin holding every skill), copies the
+// eval suite into it, and runs `claude plugin eval` against that tree.
 //
 // WHY THE DETOUR: `claude plugin eval` requires a plugin manifest at its target,
-// and this repo deliberately carries none (CLAUDE.md, "Distribution Model").
+// and this repo deliberately carries none (AGENTS.md, "Distribution Model").
 // Rendering into .preview/ keeps every Claude-specific artifact downstream of
 // the render boundary, exactly like the marketplace mirrors.
 //
@@ -149,7 +150,9 @@ async function resolveEvalDir(skill) {
 
 async function assembleTree(render) {
   if (render) {
-    const status = run('node', ['scripts/marketplace-sync/build-claude.mjs', '--out', PLUGIN_DIR], 'renderer')
+    // --combined: one plugin holding every skill. The default split render
+    // spreads the skills over several plugins, and `claude plugin eval` loads one.
+    const status = run('node', ['scripts/marketplace-sync/build-claude.mjs', '--out', PLUGIN_DIR, '--combined'], 'renderer')
     if (status !== 0) throw new Error('marketplace render failed')
   }
 

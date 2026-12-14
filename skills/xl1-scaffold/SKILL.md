@@ -141,7 +141,7 @@ The clarifying question pattern ("does any logic need to run independently of a 
 
 #### dapp-kit runtime
 
-Use this flow only when the prompt or `PRD.md` says `Runtime: dapp-kit`. **There is no dapp-kit template** (and no public one to copy): scaffold the shell, then wire dapp-kit by hand following [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md).
+Use this flow only when the prompt or `PRD.md` says `Runtime: dapp-kit`. **There is no dapp-kit template**: scaffold the shell, then wire dapp-kit by hand following [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md).
 
 1. Run the monorepo flow below for the root, `xl1-shared` and `react` — **skip `xl1-service`** and its smoke test. The headless runtime is the backend; the React app is one of its clients and talks to it through [application ports](../xl1-dapp-kit/application-ports.md), not an `/api/*` REST layer.
 2. Hand-create a workspace package for the engine (e.g. `packages/runtime`). Install `@xyo-network/dapp-kit` and the host packages it needs there, and `@xyo-network/dapp-kit-cli` at the root (`pnpm add -Dw`) — one 3.x family version for all ([packages](../xl1-dapp-kit/project-manifest.md#packages-neutral-vs-hosts)).

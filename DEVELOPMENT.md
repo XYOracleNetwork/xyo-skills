@@ -12,32 +12,34 @@ This repo is the **source of truth** for the skills (`skills/`) and the marketpl
 | Claude Code marketplace | `XYOracleNetwork/xyo-claude-plugin` |
 | Codex marketplace | `XYOracleNetwork/xyo-codex-plugin` |
 
-The render scripts live under `scripts/marketplace-sync/`. See [CLAUDE.md](./CLAUDE.md#distribution-model) for the full picture.
+The render scripts live under `scripts/marketplace-sync/`. See [AGENTS.md](./AGENTS.md#distribution-model) for the full picture.
 
 ## Developing Skills Locally
 
 Because the marketplace manifests are *rendered*, not committed at the root, contributors load the plugin out of a local render directory:
 
 ```shell
-pnpm sync:claude --out .preview/claude     # render the Claude tree
-pnpm sync:codex  --out .preview/codex      # render the Codex tree
+pnpm sync:claude --out .preview/claude --combined   # render one Claude plugin holding every skill
+pnpm sync:codex  --out .preview/codex               # render the Codex tree
 ```
 
 `.preview/` is gitignored. Both commands are idempotent — re-running overwrites the rendered tree without touching anything else.
+
+Without `--combined`, the Claude renderer produces the release layout instead: the skills split across several plugins (see [Claude plugin split](#claude-plugin-split)), with links between plugins pointing at this repo on GitHub. Use `--combined` for local development so every link resolves to your working copy.
 
 ### Claude Code
 
 #### Option 1: CLI Flag
 
 ```shell
-pnpm sync:claude --out .preview/claude
+pnpm sync:claude --out .preview/claude --combined
 claude --plugin-dir .preview/claude
 ```
 
 #### Option 2: Local Marketplace (interactive)
 
 ```shell
-pnpm sync:claude --out .preview/claude
+pnpm sync:claude --out .preview/claude --combined
 # Inside a Claude Code session:
 /plugin marketplace add ./.preview/claude
 /plugin install xyo-skills
@@ -94,7 +96,7 @@ Both Claude Code and Codex load skill content at startup. Because skills are loa
 #### Claude Code
 
 1. Edit a `SKILL.md` or sub-file in `skills/`
-2. Re-render: `pnpm sync:claude --out .preview/claude`
+2. Re-render: `pnpm sync:claude --out .preview/claude --combined`
 3. Run `/reload-plugins` in your Claude Code session
 4. Changes are active for the rest of the session
 
@@ -139,7 +141,7 @@ metadata:
 ---
 ```
 
-The body is a table of contents linking to sub-files with guidance on when to read each one. Claude loads sub-files on demand, not all at once. Every non-stub router also carries a `## Skill layers` section: a `- **Builds on:**` bullet linking only lower-layer routers (`../<skill>/SKILL.md`) and a `- **Hands off to:**` bullet linking only higher-layer routers. See [CLAUDE.md](./CLAUDE.md#distribution-model) for the layer map and the full rule set.
+The body is a table of contents linking to sub-files with guidance on when to read each one. Claude loads sub-files on demand, not all at once. Every non-stub router also carries a `## Skill layers` section: a `- **Builds on:**` bullet linking only lower-layer routers (`../<skill>/SKILL.md`) and a `- **Hands off to:**` bullet linking only higher-layer routers. See [AGENTS.md](./AGENTS.md#distribution-model) for the layer map and the full rule set.
 
 After editing, run `pnpm validate:skills`. It fails on broken relative links or `#anchors`, layer-direction violations, and links into the stubs, and prints upward cross-layer links in body text as a non-fatal warning table. `pnpm test:scripts` runs the validator's unit tests.
 
@@ -167,18 +169,45 @@ Marketplace-visible fields (name, description, keywords, brand color, category, 
 After editing, re-render and diff to confirm the change shows up where you expect:
 
 ```shell
-pnpm sync:claude --out .preview/claude
+pnpm sync:claude --out .preview/claude-split
 pnpm sync:codex  --out .preview/codex
-jq . .preview/claude/.claude-plugin/marketplace.json
+jq . .preview/claude-split/.claude-plugin/marketplace.json
 jq . .preview/codex/plugins/xyo-skills/.codex-plugin/plugin.json
 ```
+
+### Claude plugin split
+
+The Claude plugin directory refuses a plugin folder from an organization that is not Verified when it holds more than 500 KiB of non-image files, or ships scripts or other file types outside its allowlist. The skills hold far more text than that, and `xl1-scaffold` ships a JavaScript runtime, so the Claude render splits them across plugins under `plugins/<name>/` in the mirror. The split is defined in `scripts/marketplace-sync/claude-plugins.mjs`:
+
+| Plugin | Skills | Submitted to the directory |
+| --- | --- | --- |
+| `xyo-skills` | none: depends on every plugin below | no |
+| `xyo-xl1-knowledge` | `xyo-knowledge`, `xl1-knowledge` | yes |
+| `xl1-patterns` | `xl1-patterns` | yes |
+| `xl1-dapp-workflow` | `xl1-build`, `xl1-dapp-kit`, `xl1-testing`, `xyo-sub-protocol` | yes |
+| `xl1-scaffold` | `xl1-scaffold` (with its runtime) | no: needs a Verified organization |
+
+- **Bundle.** `xyo-skills` keeps the original plugin name and only declares `dependencies`, so existing `xyo-skills@xyo-skills` installs keep the whole set.
+- **Links between plugins.** Installed plugins live in separate directories, so the renderer points each relative link that crosses into another plugin at the same file in this repo on GitHub, at the release tag. Each affected `SKILL.md` gets a note telling the agent to read the installed copy when it has one.
+- **New skills.** Add every new skill to exactly one plugin in `claude-plugins.mjs`; the renderer fails until you do.
+- **Icon.** Set `squareIcon` in `metadata.json` to a square PNG in this repo (512–2048 px on each side, under 2 MB). Each plugin then ships it as `.claude-plugin/icon.png`, with `icon` set in its `plugin.json`. The directory takes a listing's icon only when the plugin is first saved or submitted, so set it before the first submission.
+- **Limits.** `check-claude-directory.mjs` fails CI when a plugin marked `directory: true` would be refused. Check a change locally:
+
+```shell
+pnpm sync:claude --out .preview/claude-split
+node scripts/marketplace-sync/check-claude-directory.mjs .preview/claude-split
+```
+
+Submit each `directory: true` folder (`plugins/<name>` in the mirror) to the directory on its own.
 
 ### Validating Manifest Generation
 
 `validate-plugins.yml` runs the renderers in CI and validates the output. Run the same checks locally:
 
 ```shell
-pnpm sync:claude --out .preview/claude && jq empty .preview/claude/.claude-plugin/*.json
+pnpm sync:claude --out .preview/claude-split && jq empty .preview/claude-split/.claude-plugin/marketplace.json .preview/claude-split/plugins/*/.claude-plugin/plugin.json
+node scripts/marketplace-sync/check-claude-directory.mjs .preview/claude-split
+for skills in .preview/claude-split/plugins/*/skills; do node scripts/validate-skills.mjs --rendered "$skills" > /dev/null; done
 pnpm sync:codex  --out .preview/codex  && jq empty .preview/codex/.agents/plugins/marketplace.json .preview/codex/plugins/xyo-skills/.codex-plugin/plugin.json
 ```
 
@@ -196,7 +225,7 @@ Release versions are owned end-to-end by release-please plus the renderers — d
 
 ### Automation credentials
 
-Configure the following repository secrets on **XYOracleNetwork/xyo-skills**. Keep the source-release and mirror-publishing credentials separate. A fine-grained PAT is restricted to its resource owner: an `ariestools` token cannot write to `XYOracleNetwork`, even when its user administers both organizations.
+Configure the following repository secrets on **XYOracleNetwork/xyo-skills**. Keep the source-release and mirror-publishing credentials separate. A fine-grained PAT is restricted to its resource owner: an `ariestools` token cannot write to `XYOracleNetwork`.
 
 | Repository secret | Resource owner | Selected repositories | Repository permissions |
 | --- | --- | --- | --- |

@@ -6,6 +6,7 @@ import {
   extractAnchors,
   extractHeadings,
   extractLinks,
+  locateLinks,
   headingText,
   maskCode,
   maskCodeSpans,
@@ -107,6 +108,14 @@ test('extractLinks finds inline links, titles, angle brackets, and reference def
     { target: 'c.md#frag', line: 2 },
     { target: 'd.md', line: 3 },
   ])
+})
+
+test('locateLinks gives destination offsets that splice into the unmasked source', () => {
+  const source = '`[code](x.md)` [a](a.md "t") [b](<b c.md>)\n[d]: d.md'
+  const links = locateLinks(maskCode(source))
+  assert.deepEqual(links.map((l) => l.target), ['a.md', 'b c.md', 'd.md'])
+  for (const link of links) assert.equal(source.slice(link.start, link.end), link.target)
+  assert.deepEqual(links.map((l) => l.line), [1, 1, 2])
 })
 
 test('parseLinkTarget classifies and decodes destinations', () => {

@@ -6,7 +6,7 @@ Read before reporting a dapp-kit-based project “done.”
 
 Two vocabularies, one ladder.
 
-**The canonical L1–L9 ladder** (dapp-kit Program Rules §4, XYO-internal):
+**The canonical L1–L9 ladder:**
 
 | Level | Name | Proves |
 |---|---|---|
@@ -32,12 +32,12 @@ No level implies any higher level. Above L3 there are two independent axes: **in
 4. Clients talk through **application ports** / documented status — not a one-off shadow API.
 5. If event-driven: wake ≠ durable event ≠ cursor discipline held ([Events and wakes](events-and-wakes.md)).
 6. Chain access still passes [dApp Definition of Done — Gateway](../xl1-testing/dapp-checklist.md#gateway--chain-access).
-7. Local chain automation (when needed) uses published **`@xyo-network/dapp-kit-vitest-config`** [`local-xl1`](../xl1-testing/local-chain-dapp-kit-vitest.md) — not the restricted, XYO-internal `@xyo-network/xl1-vitest-config` `apiLocal` harness, and not a hardcoded `localhost:8080` RPC in parallel CI. (The public preset's own `apiLocal` installer is fine: it boots the same published-CLI chain for specs under `spec/api-local`.)
+7. Local chain automation (when needed) uses published **`@xyo-network/dapp-kit-vitest-config`** [`local-xl1`](../xl1-testing/local-chain-dapp-kit-vitest.md) — not a hardcoded `localhost:8080` RPC in parallel CI. (The preset's `apiLocal` installer is fine too: it boots the same published-CLI chain for specs under `spec/api-local`.)
 8. State which evidence label you actually produced, and its L-level.
 
 ## Conformance culture
 
-Upstream keeps language-neutral fixtures and independent verifiers under `conformance/` in the private dapp-kit repo, plus the private `@xyo-network/dapp-kit-conformance` package (shared Lock V3, provider target-plan and Target Composition V3 fixtures). Both are **XYO-internal**: not on npm. Inside XYO, prefer those vectors over reinventing hash/plan checks when extending the kit. Outside XYO, use the verifiers the public packages export (`verifyDappDeploymentLock`, `verifyDappDeploymentLockV3`, `verifyDappTargetCompositionV3`, and each target package's plan verifier) and the npm package READMEs.
+Prefer existing verifiers over reinventing hash/plan checks. Use the verifiers the public packages export (`verifyDappDeploymentLock`, `verifyDappDeploymentLockV3`, `verifyDappTargetCompositionV3`, and each target package's plan verifier) and the npm package READMEs.
 
 ## Relation to classic DoD
 

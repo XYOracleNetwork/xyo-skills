@@ -1,7 +1,7 @@
 # Payload Schema Evolution and Identity
 
 Read this before authoring a payload, changing a field, selecting a hash, or
-building a validator/cache/indexer. The [core SDK payload contract](https://github.com/XYOracleNetwork/sdk-protocol-js/blob/main/packages/sdk-protocol-core/README.md#payload-schema-contracts)
+building a validator/cache/indexer. The [core SDK payload contract](https://www.npmjs.com/package/@xyo-network/sdk-protocol-core#payload-schema-contracts)
 owns the wire rules. Check the installed SDK's exports before using new helpers;
 an older installed package or deployed network does not gain support from a skill
 update. Do not invent a parallel encoder or claim a protocol migration happened.

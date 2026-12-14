@@ -21,17 +21,37 @@ jobs:
       - name: Render Claude marketplace tree
         run: node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude
 
+      # The single-plugin layout the eval runner and local development use.
+      - name: Render combined Claude tree
+        run: node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude-combined --combined
+
       - name: Render Codex marketplace tree
         run: node scripts/marketplace-sync/build-codex.mjs --out /tmp/render/codex
 
-      - name: Validate Claude marketplace manifest
+      - name: Validate Claude marketplace manifests
         run: |
           set -euo pipefail
-          jq empty /tmp/render/claude/.claude-plugin/marketplace.json
-          jq empty /tmp/render/claude/.claude-plugin/plugin.json
-          jq -e '.name and .owner.name and (.plugins | type == "array")' /tmp/render/claude/.claude-plugin/marketplace.json > /dev/null
-          jq -e '.name and .version' /tmp/render/claude/.claude-plugin/plugin.json > /dev/null
+          root=/tmp/render/claude
+          jq -e '.name and .owner.name and (.plugins | type == "array" and length > 0)' "$root/.claude-plugin/marketplace.json" > /dev/null
+          test ! -e "$root/.claude-plugin/plugin.json" || { echo "✗ split tree must not carry a root plugin.json"; exit 1; }
+          jq -e '[.plugins[] | select(.name == "xyo-skills")] | length == 1' "$root/.claude-plugin/marketplace.json" > /dev/null \
+            || { echo "✗ marketplace must keep the xyo-skills bundle so existing installs resolve"; exit 1; }
+          for name in $(jq -r '.plugins[].name' "$root/.claude-plugin/marketplace.json"); do
+            source=$(jq -r --arg n "$name" '.plugins[] | select(.name == $n) | .source' "$root/.claude-plugin/marketplace.json")
+            test "$source" = "./plugins/$name" || { echo "✗ $name: source is $source, expected ./plugins/$name"; exit 1; }
+            manifest="$root/plugins/$name/.claude-plugin/plugin.json"
+            jq -e --arg n "$name" '.name == $n and .version and .description and .license' "$manifest" > /dev/null \
+              || { echo "✗ $manifest is missing name/version/description/license or names another plugin"; exit 1; }
+            for dep in $(jq -r '.dependencies // [] | .[]' "$manifest"); do
+              jq -e --arg d "$dep" '[.plugins[] | select(.name == $d)] | length == 1' "$root/.claude-plugin/marketplace.json" > /dev/null \
+                || { echo "✗ $name depends on $dep, which the marketplace does not list"; exit 1; }
+            done
+          done
+          jq -e '.name and .version' /tmp/render/claude-combined/.claude-plugin/plugin.json > /dev/null
           echo "✓ Claude manifests valid"
+
+      - name: Check Claude plugins against the plugin directory's limits
+        run: node scripts/marketplace-sync/check-claude-directory.mjs /tmp/render/claude
 
       - name: Validate Codex marketplace manifest
         run: |
@@ -52,7 +72,7 @@ jobs:
           # This pins that property so a future edit to `copies` in lib.mjs
           # cannot quietly start publishing test fixtures, scaffold scripts, or
           # captured transcripts to the mirrors and Skills.sh installs.
-          for tree in /tmp/render/claude /tmp/render/codex; do
+          for tree in /tmp/render/claude /tmp/render/claude-combined /tmp/render/codex; do
             if find "$tree" -type d -name evals -print -quit | grep -q .; then
               echo "✗ $tree contains an evals/ directory - the eval suite must never ship"
               find "$tree" -type d -name evals
@@ -61,11 +81,39 @@ jobs:
           done
           echo "✓ No eval artifacts in either rendered tree"
 
+      - name: Assert content the Claude directory refuses stays out
+        run: |
+          set -euo pipefail
+          # Anthropic's plugin directory refuses SVG files with a <style>
+          # element, and flags skills that read or store a credential from the
+          # user's machine (the wallet password is the user's to supply).
+          status=0
+          for tree in /tmp/render/claude /tmp/render/codex; do
+            if grep -rIl --include='*.svg' '<style' "$tree"; then
+              echo "✗ $tree has an SVG with a <style> element - set fills as attributes"
+              status=1
+            fi
+            if grep -rInE '(find|add|delete)-generic-password' "$tree"; then
+              echo "✗ $tree has a skill that reads or stores an OS-keychain password"
+              status=1
+            fi
+          done
+          if [ "$status" -ne 0 ]; then exit 1; fi
+          echo "✓ No <style> SVGs or keychain password access in either rendered tree"
+
       - name: Validate rendered tree shape
         run: |
           set -euo pipefail
-          for path in skills assets LICENSE; do
+          for path in LICENSE README.md plugins; do
             test -e "/tmp/render/claude/$path" || { echo "✗ claude missing $path"; exit 1; }
+          done
+          for dir in /tmp/render/claude/plugins/*/; do
+            for path in LICENSE README.md .claude-plugin/plugin.json; do
+              test -e "$dir$path" || { echo "✗ claude missing $dir$path"; exit 1; }
+            done
+          done
+          for path in skills LICENSE .claude-plugin/plugin.json; do
+            test -e "/tmp/render/claude-combined/$path" || { echo "✗ combined claude missing $path"; exit 1; }
           done
           test -e /tmp/render/codex/LICENSE || { echo "✗ codex missing LICENSE"; exit 1; }
           for path in skills assets; do
@@ -83,7 +131,20 @@ jobs:
           # the mirrors and shadow the canonical skill, and checks that the
           # filter did not take a real skill with it.
           expected="xyo-knowledge xl1-knowledge xl1-patterns xl1-dapp-kit xl1-testing xl1-scaffold xl1-build xyo-sub-protocol"
-          for skills in /tmp/render/claude/skills /tmp/render/codex/plugins/xyo-skills/skills; do
+          # The split Claude tree spreads the skills over plugins: each must be
+          # in exactly one of them.
+          for skill in $expected; do
+            count=$(find /tmp/render/claude/plugins -mindepth 4 -maxdepth 4 -path "*/skills/$skill/SKILL.md" | wc -l | tr -d ' ')
+            test "$count" = 1 || { echo "✗ $skill is in $count Claude plugins, expected 1"; exit 1; }
+          done
+          for stub in xy-development xy-toolchain; do
+            if find /tmp/render/claude/plugins -mindepth 3 -maxdepth 3 -path "*/skills/$stub" | grep -q .; then
+              echo "✗ redirect stub $stub ships in a Claude plugin"
+              exit 1
+            fi
+          done
+          echo "✓ split Claude tree: every skill in exactly one plugin, no redirect stubs"
+          for skills in /tmp/render/claude-combined/skills /tmp/render/codex/plugins/xyo-skills/skills; do
             for stub in xy-development xy-toolchain; do
               if [ -e "$skills/$stub" ]; then
                 echo "✗ $skills/$stub exists - redirect stubs must not ship in the plugins"
@@ -101,7 +162,12 @@ jobs:
           set -euo pipefail
           # Errors go to stderr and fail the step; stdout (the upward-link
           # warning table, already reported by validate-skills.yml) is dropped.
-          node scripts/validate-skills.mjs /tmp/render/claude/skills > /dev/null
+          # Each split Claude plugin holds part of the stack, so it is checked
+          # with --rendered: links and anchors, not the whole-stack layer rules.
+          for skills in /tmp/render/claude/plugins/*/skills; do
+            node scripts/validate-skills.mjs --rendered "$skills" > /dev/null
+          done
+          node scripts/validate-skills.mjs /tmp/render/claude-combined/skills > /dev/null
           node scripts/validate-skills.mjs /tmp/render/codex/plugins/xyo-skills/skills > /dev/null
           echo "✓ Rendered skill trees validate on their own"
 

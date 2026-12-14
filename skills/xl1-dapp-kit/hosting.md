@@ -24,7 +24,7 @@ Declare **things** (`website`, `api`, `datalake`, `event-ingress`, `event-stream
 
 Targets: V1 thing bindings name the target families `vercel` and `cloudflare`. The V2 infrastructure registry also admits `kubernetes` and `proxmox`, but `@xyo-network/dapp-kit-kubernetes` and `@xyo-network/dapp-kit-proxmox` are **schema-only target-plan contracts**: pure analysis of a Lock V3 slice, **no provider I/O** and no provider runtime yet. A valid Kubernetes or Proxmox target plan is not a deployment.
 
-Examples of fail-closed policy (the full matrix is in the Yellow Paper, which is XYO-internal; publicly, each target package's npm README lists what it rejects): do not pretend a **resident** process runs on a platform that only offers invocation bursts; do not let the website thing own the signer.
+Examples of fail-closed policy (each target package's npm README lists what it rejects): do not pretend a **resident** process runs on a platform that only offers invocation bursts; do not let the website thing own the signer.
 
 ## Vercel CLI (`xl1-dapp-vercel`)
 
@@ -37,7 +37,7 @@ Examples of fail-closed policy (the full matrix is in the Yellow Paper, which is
 ## Maturity
 
 - **Local** Node / workerd paths: implemented for several adapters.
-- **Credentialed hosted / preview / mixed-target e2e:** often still open. The upstream README no longer carries a status snapshot; current status lives in the private repo's `docs/STATE.md` (XYO-internal). Outside XYO, read the published package READMEs on npm, which state each adapter's qualification limits. Do not claim deploy success without credentialed or preview evidence (L6/L7 — see [Conformance](conformance.md)).
+- **Credentialed hosted / preview / mixed-target e2e:** often still open. Read the published package READMEs on npm, which state each adapter's qualification limits. Do not claim deploy success without credentialed or preview evidence (L6/L7 — see [Conformance](conformance.md)).
 
 ## Anti-patterns
 
