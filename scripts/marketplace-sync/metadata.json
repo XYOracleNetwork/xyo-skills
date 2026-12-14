@@ -36,6 +36,7 @@
   "brandColor": "#0057FF",
   "logo": "./assets/xyo-logo.png",
   "icon": "./assets/xyo-icon.svg",
+  "squareIcon": "./assets/xyo-icon-1024.png",
   "defaultPrompts": [
     "Plan an XL1 dApp with me",
     "Scaffold a new XL1 project",
