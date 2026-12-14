@@ -17,8 +17,7 @@ Shared authority rules (both paths):
 - Datalake/object bodies supply content availability, not chain acceptance.
 - Reducers / projections are rebuildable interpretations — not protocol truth.
 - Prefer [dapp-kit vitest `local-xl1`](local-chain-dapp-kit-vitest.md) or
-  [manual `xl1 start`](local-chain.md) for the chain boot; XYO-internal repos may
-  use the restricted [`xl1-vitest-config` apiLocal](local-chain-vitest.md).
+  [manual `xl1 start`](local-chain.md) for the chain boot.
 
 ---
 

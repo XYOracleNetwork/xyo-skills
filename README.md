@@ -8,7 +8,7 @@ This pack owns the **XYO / XL1 domain layers**. Layers 1–2 (`xy-development`, 
 
 | Layer | Skill | Covers | Source |
 |-------|-------|--------|--------|
-| 10 | `xyo-sub-protocol` | One root `WHITEPAPER.md` and a worked example for every sub-protocol (XYO Chronicle), with package boundaries for implemented protocols (Statement Graph) | this repo |
+| 10 | `xyo-sub-protocol` | One root `WHITEPAPER.md` and a worked example for every sub-protocol, with package boundaries for implemented protocols (Statement Graph) | this repo |
 | 9 | `xl1-build` | Planning wizard — refines a vague build request into a concrete dApp spec | this repo |
 | 8 | `xl1-scaffold` | Bootstrap new XL1 apps (React dApp, xl1-service backend, Node service, monorepo; dapp-kit runtime route) | this repo |
 | 7 | `xl1-testing` | dApp Definition of Done gate, local dev-chain, headless testnet verification, browser-mode tests, unattended wallet CLI | this repo |
@@ -192,6 +192,8 @@ If `xy-development` or `xy-toolchain` was installed from this pack (for example 
 Full CLI reference: [vercel-labs/skills](https://github.com/vercel-labs/skills).
 
 ## Contributing
+
+This repository and everything it ships are public. Contribute only public knowledge: no secrets, no links to private repositories, no unpublished packages, no internal infrastructure or unannounced plans. [AGENTS.md](./AGENTS.md#public-repository-public-knowledge-only) has the full rule.
 
 For local development, editing skills, building the scaffold package, and the release process, see [DEVELOPMENT.md](./DEVELOPMENT.md).
 

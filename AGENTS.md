@@ -1,6 +1,25 @@
 # AGENTS.md
 
-This file provides guidance to Codex and any other agent that reads `AGENTS.md` when working with code in this repository. Claude Code reads the same guidance from `CLAUDE.md`; the two files are kept identical apart from this header and the local skill-preview commands below.
+This file is the canonical guidance for every coding agent working in this repository: Codex, Claude Code, Gemini CLI and any other agent that reads `AGENTS.md`. `CLAUDE.md` and `GEMINI.md` only import this file. Edit this file, not those adapters.
+
+## Public repository: public knowledge only
+
+**This repository is public, and so is everything it ships.** Skills.sh installs straight from it, and release automation copies `skills/` into the public `XYOracleNetwork/xyo-claude-plugin` and `XYOracleNetwork/xyo-codex-plugin` repos. Anything committed here can be read by anyone. Deleting it later does not take it back: it stays in git history, in tagged releases, in both mirrors and in every copy users have already installed.
+
+**Add only public knowledge**: things a developer outside XY Labs could learn from public sources. That means published npm packages and their READMEs, public GitHub repositories, publicly served endpoints, public docs and specs, and public chain data. This applies to the whole repo, not only `skills/`: evals, fixtures, scaffold templates, README, CHANGELOG, commit messages and PR titles and descriptions are all public too.
+
+Never add:
+
+- **Secrets of any kind.** That includes API keys, tokens, PATs, passwords, private keys, seed phrases, webhook URLs and signed URLs. It also covers "test" credentials that hold value or unlock a shared environment, such as a funded testnet or Sequence account. The only exceptions are published, well-known test vectors and fixtures whose keys hold nothing.
+- **Private repositories.** Do not link to them, name paths inside them, or carry over content from them (docs, file layout, README text, test structure). Check before citing a repo: `gh api repos/<owner>/<repo> --jq .visibility` must say `public`.
+- **Unpublished or restricted packages.** Do not document their APIs, give install steps that need private registry access, or add them to scaffold templates. Check with an anonymous `npm view <package> version`: `E404` means it is not public. Run it outside the repo, because npm refuses to run inside it.
+- **Internal infrastructure.** This covers hosts that are not publicly served, internal IPs, cloud account, project and zone IDs, bucket and cluster names, internal dashboards, deployment topology and operator runbooks for XYO's own systems. It also covers how production keys, wallets, validators or the treasury are held and secured.
+- **Personal information.** This covers people's names (other than public authorship), email addresses (other than public support addresses), usernames, machine names, local filesystem paths and one person's own dev setup.
+- **Unannounced business and process detail.** This covers unreleased products and specs, roadmaps and dates, pricing, token economics, partners and customers, internal codenames, team channels, ticket links and anything marked internal, private, confidential or restricted.
+
+When a skill would depend on something that is not public yet, such as a package still restricted, an endpoint not yet served or a spec not yet published, leave it out until it is public. If the skill must acknowledge it, say only that it is not publicly available, with no internals. Cite public sources only: npm package pages, public repos and docs.xyo.network.
+
+Internal XY Labs workflows and knowledge belong in XY Labs' separate private skills repository, not here. When you are unsure whether something is public, leave it out and ask.
 
 ## Purpose
 
@@ -146,7 +165,18 @@ pnpm lint:fix                               # auto-fix lint issues
 
 **Scaffold build chain:** `clean → tsc → copy-templates → sync-to-plugin` compiles TS, copies template files, and writes the runtime into `skills/xl1-scaffold/scripts/scaffold/`. CI fails if committed source drifts from the synced runtime.
 
-**Editing skills:** This repo no longer carries marketplace manifests at its root, so there is no plugin for Codex to load from the repo root. Instead, render a local preview tree and register it as a local marketplace:
+**Editing skills:** This repo no longer carries marketplace manifests at its root, so there is no plugin to load from the repo root (`claude --plugin-dir ./` finds nothing). Instead, render a local preview tree and point the agent at that.
+
+Claude Code:
+
+```shell
+pnpm sync:claude --out .preview/claude
+claude --plugin-dir .preview/claude
+```
+
+Re-run `pnpm sync:claude` (or `/reload-plugins` if you're only editing files inside `.preview/claude/skills/` directly) after each skill change.
+
+Codex: register the rendered tree as a local marketplace:
 
 ```shell
 pnpm sync:codex --out .preview/codex
@@ -154,10 +184,13 @@ codex plugin marketplace add /absolute/path/to/xyo-skills/.preview/codex
 codex plugin add xyo-skills@xyo-skills
 ```
 
-After each skill or metadata change, re-run `pnpm sync:codex --out .preview/codex` and then `codex plugin add xyo-skills@xyo-skills` to reinstall, and start a new Codex thread so the updated skills are picked up. See `DEVELOPMENT.md` for the Claude-side and persistent local-marketplace options.
+After each skill or metadata change, re-run `pnpm sync:codex --out .preview/codex` and then `codex plugin add xyo-skills@xyo-skills` to reinstall, and start a new Codex thread so the updated skills are picked up.
+
+See `DEVELOPMENT.md` for the persistent local-marketplace options.
 
 ## Key Conventions (from the skills)
 
+- **Public knowledge only** — this repo and everything it ships are public; see [Public repository: public knowledge only](#public-repository-public-knowledge-only)
 - **ESM only** — no CommonJS
 - **Root barrel imports** — `@xyo-network/sdk` (XYO), `@xyo-network/xl1-sdk` (XL1 protocol), `@xyo-network/chain-sdk` (XL1 runtime). Tree shaking handles the rest. The pre-July-2026 `@xyo-network/sdk-js` and `@xylabs/sdk-js` names are deprecated compatibility shims (`@xylabs/sdk-js` → `@ariestools/sdk`) — never add them to new work.
 - **Zod-first types** (XL1) — Zod schema is the source of truth, derive TS types from it

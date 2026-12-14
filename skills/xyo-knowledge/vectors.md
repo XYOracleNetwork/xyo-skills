@@ -4,7 +4,6 @@ Authoritative, deterministic JSON test vectors for **XYO Protocol 2.0** and the 
 
 - **Primary domain:** `https://vectors.protocol.xyo.network` (`/manifest.json` rewrites to `/vectors/xyo-protocol/manifest.json`)
 - **Root catalog (all groups):** `https://vectors.protocol.xyo.network/vectors/manifest.json`
-- **Source repository:** [`XYOracleNetwork/web-vectors.protocol-astro`](https://github.com/XYOracleNetwork/web-vectors.protocol-astro)
 - **CORS:** Every `/vectors/**/*.json` file is served statically with `Access-Control-Allow-Origin: *`.
 
 > XL1 chain, XL1 JSON-RPC client, and XL1 browser-wallet interface vectors (`xl1-protocol`, `xl1-client`, `xl1-browser`) are hosted alongside these under `https://vectors.protocol.xl1.network` in the same root manifest.

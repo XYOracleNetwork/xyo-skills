@@ -5,7 +5,7 @@
 // the eval suite into it, and runs `claude plugin eval` against that tree.
 //
 // WHY THE DETOUR: `claude plugin eval` requires a plugin manifest at its target,
-// and this repo deliberately carries none (CLAUDE.md, "Distribution Model").
+// and this repo deliberately carries none (AGENTS.md, "Distribution Model").
 // Rendering into .preview/ keeps every Claude-specific artifact downstream of
 // the render boundary, exactly like the marketplace mirrors.
 //

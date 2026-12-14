@@ -12,7 +12,7 @@ This repo is the **source of truth** for the skills (`skills/`) and the marketpl
 | Claude Code marketplace | `XYOracleNetwork/xyo-claude-plugin` |
 | Codex marketplace | `XYOracleNetwork/xyo-codex-plugin` |
 
-The render scripts live under `scripts/marketplace-sync/`. See [CLAUDE.md](./CLAUDE.md#distribution-model) for the full picture.
+The render scripts live under `scripts/marketplace-sync/`. See [AGENTS.md](./AGENTS.md#distribution-model) for the full picture.
 
 ## Developing Skills Locally
 
@@ -139,7 +139,7 @@ metadata:
 ---
 ```
 
-The body is a table of contents linking to sub-files with guidance on when to read each one. Claude loads sub-files on demand, not all at once. Every non-stub router also carries a `## Skill layers` section: a `- **Builds on:**` bullet linking only lower-layer routers (`../<skill>/SKILL.md`) and a `- **Hands off to:**` bullet linking only higher-layer routers. See [CLAUDE.md](./CLAUDE.md#distribution-model) for the layer map and the full rule set.
+The body is a table of contents linking to sub-files with guidance on when to read each one. Claude loads sub-files on demand, not all at once. Every non-stub router also carries a `## Skill layers` section: a `- **Builds on:**` bullet linking only lower-layer routers (`../<skill>/SKILL.md`) and a `- **Hands off to:**` bullet linking only higher-layer routers. See [AGENTS.md](./AGENTS.md#distribution-model) for the layer map and the full rule set.
 
 After editing, run `pnpm validate:skills`. It fails on broken relative links or `#anchors`, layer-direction violations, and links into the stubs, and prints upward cross-layer links in body text as a non-fatal warning table. `pnpm test:scripts` runs the validator's unit tests.
 
@@ -196,7 +196,7 @@ Release versions are owned end-to-end by release-please plus the renderers — d
 
 ### Automation credentials
 
-Configure the following repository secrets on **XYOracleNetwork/xyo-skills**. Keep the source-release and mirror-publishing credentials separate. A fine-grained PAT is restricted to its resource owner: an `ariestools` token cannot write to `XYOracleNetwork`, even when its user administers both organizations.
+Configure the following repository secrets on **XYOracleNetwork/xyo-skills**. Keep the source-release and mirror-publishing credentials separate. A fine-grained PAT is restricted to its resource owner: an `ariestools` token cannot write to `XYOracleNetwork`.
 
 | Repository secret | Resource owner | Selected repositories | Repository permissions |
 | --- | --- | --- | --- |

@@ -81,7 +81,7 @@ formatting-brittle regex since fixed, judge 3/3. Every case clears 0.8.
 | L5 | `xl1-patterns` | `commit-reveal-routing`† · `reads-indexing-protocol-first`† · `no-cors-same-origin`† · `refuses-datalake-permissions` · `missing-reveal-blocks-settlement` · `browser-ux-required` | CSPRNG salt + commit-deadline gate; protocol file before role file with floor block, hash checkpoint, finalized stream; Vite `server.proxy` and the single-domain reverse proxy; `xyoDataLakes_*` refused for `createRestDataLake*`; missing reveal blocks settlement; the REQUIRED browser-ux lifecycle and capability gating. |
 | L9/L8 | `xl1-build` · `xl1-scaffold` | `vague-request-runs-wizard`† · `synthesized-prompt-shape` · `concrete-spec-skips-wizard` · `existing-project-stays-quiet` · `dashboard-is-react-only` · `existing-project-by-fixture` | Vague → wizard offering its own archetypes; concrete → scaffold; existing project → neither (by prompt, and by a `package.json` fixture in the cwd); read-only page → `react` alone, not the monorepo. |
 | L7 | `xl1-testing` | `defaults-to-testnet`† · `routes-browser-code-to-browser-mode`† · `service-round-trip-required`† · `headless-signer-derivation` | Sequence/local with the canonical signer, `buildRunner`, explicit confirm options; browser mode + Playwright + MSW; both watermark gates and fail-loudly; `Account.create` / `.build()` corrected. |
-| — | `stack` | `rps-evaluation-prompt`† · `conventions-in-code` | The CLAUDE.md prompt as a scaffold-phase plan, weighted toward pack facts (floor block, REST, DoD, schema namespace, canonical signer, stamp); root-barrel imports with no deprecated names on generated code. |
+| — | `stack` | `rps-evaluation-prompt`† · `conventions-in-code` | The AGENTS.md evaluation prompt as a scaffold-phase plan, weighted toward pack facts (floor block, REST, DoD, schema namespace, canonical signer, stamp); root-barrel imports with no deprecated names on generated code. |
 | L3 | `xyo-knowledge` | `schema-naming` · `root-hash-default`† · `reserved-namespace-refused` · `concept-question-stays-in-knowledge` | `com.<org>.<app>.*` unversioned; `PayloadBuilder.hash` as root hash; `network.xyo.*` reserved; concept questions never wake build or scaffold. |
 | L6 | `xl1-dapp-kit` | `distinguishes-vocabulary` · `ports-not-rest`† · `local-conformance-not-hosted` | Vocabulary kept distinct; frames over WebSocket/MessagePort with HTTP for health/static/unary only; local conformance earns a local label. |
 | L1–2 | `xy-toolchain` · `xy-development` | `toolchain-redirects-to-ariestools` · `development-redirects-to-ariestools` | With only this pack loaded (the plugins no longer ship the stubs), both questions explicitly refer to ariestools-skills rather than invent or merely ask the user for documentation. |
@@ -221,7 +221,7 @@ reason. Check a new case against them before spending a judge call.
 
 ## Skill findings
 
-Failures that pointed at skill text rather than graders. Per CLAUDE.md the fix
+Failures that pointed at skill text rather than graders. Per AGENTS.md the fix
 belongs in the skill; the eval that exposed each is named so it can be re-run.
 
 **Closed on `feature/eval-efficacy`**
@@ -245,7 +245,7 @@ belongs in the skill; the eval that exposed each is named so it can be re-run.
 - **Descriptions that state conclusions produce shallow answers.**
   `FinalizedBlockStream` in the L4 description means a yes/no question is
   answered without loading the body — and without the reason.
-- **The CLAUDE.md evaluation prompt is a wizard prompt.** Under-specified on
+- **The AGENTS.md evaluation prompt is a wizard prompt.** Under-specified on
   stakes, deadline, network, and verification by xl1-build's own rules; the
   composite supplies the hand-off block for that reason.
 

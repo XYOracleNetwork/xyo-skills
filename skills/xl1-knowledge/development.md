@@ -2,13 +2,13 @@
 
 **Root barrel packages:**
 
-| Repo | Root Barrel | Purpose |
-|------|------------|---------|
-| sdk-xyo-client-js | `@xyo-network/sdk` | XYO protocol (payloads, BW, modules, accounts) |
-| xl1-protocol | `@xyo-network/xl1-sdk` | XL1 protocol (blocks, transactions, viewers, RPC) |
-| xyo-chain | `@xyo-network/chain-sdk` | XL1 runtime (services, drivers, chain operations) |
-| xl1-protocol (`packages/react/`) | `@xyo-network/xl1-react-client-sdk` | React dApp integration (GatewayProvider, WalletGatewayProvider, wallet connection, hooks) |
-| xl1-protocol (`packages/browser-system/`) | `@xyo-network/xl1-browser-system` | Website integration for any browser realm — page, worker, service worker, extension background. The preferred substrate; React apps reach it through `xl1-react-client-sdk`. See [Browser Gateway](gateway-browser.md) |
+| Root Barrel | Purpose |
+|------------|---------|
+| `@xyo-network/sdk` | XYO protocol (payloads, BW, modules, accounts) |
+| `@xyo-network/xl1-sdk` | XL1 protocol (blocks, transactions, viewers, RPC) |
+| `@xyo-network/chain-sdk` | XL1 runtime (services, drivers, chain operations) |
+| `@xyo-network/xl1-react-client-sdk` | React dApp integration (GatewayProvider, WalletGatewayProvider, wallet connection, hooks) |
+| `@xyo-network/xl1-browser-system` | Website integration for any browser realm — page, worker, service worker, extension background. The preferred substrate; React apps reach it through `xl1-react-client-sdk`. See [Browser Gateway](gateway-browser.md) |
 
 **Always import from the root barrel.** Tree shaking eliminates unused exports.
 
