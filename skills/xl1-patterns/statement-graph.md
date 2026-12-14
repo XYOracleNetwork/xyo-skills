@@ -268,4 +268,5 @@ Actor hosts (`-engine-actor`):
 
 - [Authenticated Wake Delivery](authenticated-wake-delivery.md) — Event Kit grants on this substrate
 - [XL1 dApp Kit](../xl1-dapp-kit/SKILL.md) — hosts that consume wakes / projections
+- [XYO sub-protocols on XL1](../xyo-sub-protocol/SKILL.md) — how to structure the repository of a normative XYO sub-protocol; it uses Statement Graph as its implemented example
 - Package docs: the READMEs of the published `@xyo-network/xl1-statement-graph-*` packages on npm (schemas, protocol, sdk, engine, engine-actor, testing)
