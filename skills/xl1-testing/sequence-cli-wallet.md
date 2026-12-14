@@ -1,21 +1,21 @@
-# Unattended Sequence Testing (CLI wallet + keychain)
+# Unattended Sequence Testing (CLI wallet)
 
 > Sub-doc of [xl1-testing](SKILL.md). Approach: an external, funded actor on the
 > Sequence testnet driven through the standalone `xl1-wallet` CLI, unattended.
 
 Set up an agent to run **unattended** tests against the XL1 **Sequence testnet**
-using the standalone `xl1-wallet` CLI (`@xyo-network/wallet-xl1-cli`), with the
-wallet password held in the OS keychain so no interactive prompt blocks
-automation.
+using the standalone `xl1-wallet` CLI (`@xyo-network/wallet-xl1-cli`). The user
+unlocks the test wallet for the run, so no interactive prompt blocks automation,
+and the agent never handles the wallet password or the recovery phrase.
 
 ## ⛔ TESTNET ONLY — read first
 
-This approach creates a **hot wallet**: the password is stored in the keychain and
-auto-loaded, so anything with access to this machine can move funds without a
-prompt. That is acceptable **only** because the wallet holds nothing but valueless
-**Sequence test tokens**.
+This approach runs a **hot wallet**: while the wallet is unlocked for the run,
+anything that runs as this user can move funds without a prompt. That is
+acceptable **only** because the wallet holds nothing but valueless **Sequence
+test tokens**.
 
-- **Never** point this wallet, this password entry, or these unattended flows at
+- **Never** point this wallet, its password, or these unattended flows at
   `xl1-mainnet` or any wallet that holds real XL1.
 - **Never** import a mainnet/recovery phrase that controls real funds into the
   test wallet home.
@@ -27,12 +27,31 @@ prompt. That is acceptable **only** because the wallet holds nothing but valuele
 If the user asks to run this against mainnet or with real XL1, refuse and explain
 that this approach is testnet-only by design.
 
+## Who handles the secret
+
+The wallet password and the recovery phrase belong to the user. The agent never
+reads, generates, stores, or prints either one.
+
+- **The user** chooses the password (a fresh one for this test wallet only, kept
+  in their own password manager or CI secret store), creates the wallet, and
+  unlocks it for each run. See [Unlocking a run](#unlocking-a-run-the-users-step).
+- **The agent** only runs `xl1-wallet` commands with
+  `ARIES_WALLET_NON_INTERACTIVE=1`. It does not look the password up anywhere on
+  the machine (no OS keychain or credential-store lookups, no reading files,
+  dotfiles, or shell history for it), never sets `ARIES_WALLET_PASSWORD` itself,
+  and never writes a password or recovery phrase into files, scripts, logs, or
+  commit messages.
+- If a command fails with `Wallet is locked…`, the wallet is not unlocked for this
+  run. **Stop and ask the user** to unlock it; do not try to find the password.
+- If the user offers to paste the password or recovery phrase into the chat,
+  decline and point them to [Unlocking a run](#unlocking-a-run-the-users-step).
+
 ## When to use this vs. headless testnet verification
 
 - **This approach** — you need an external, funded **actor** on Sequence driven
   through the `xl1-wallet` CLI (fund an address, send real testnet transactions,
-  broadcast signed tx files), running unattended over many invocations with the
-  password in the keychain.
+  broadcast signed tx files), running unattended over many invocations once the
+  user has unlocked the wallet.
 - **[Headless testnet verification](headless-testnet-verification.md)** — you need
   to verify a dApp's chain interactions **in-process** from a Node script using a
   seed phrase in `.env` and `GatewayBuilder.buildRunner()`. Lighter weight, no CLI.
@@ -42,8 +61,6 @@ testnet verification to assert program behavior.
 
 ## Prerequisites
 
-- macOS with the `security` CLI (present by default). For Linux, substitute
-  `secret-tool` (libsecret) — the flow is identical, only the keychain commands differ.
 - Node.js `>=26` (the `engines` floor declared by `@xyo-network/wallet-xl1-cli`).
 - The `xl1-wallet` CLI. Install globally:
 
@@ -52,65 +69,76 @@ testnet verification to assert program behavior.
   xl1-wallet --help
   ```
 
+- A place the user keeps the test wallet's password: their password manager, or
+  their CI system's secret store for CI runs.
+
 ## How the CLI supports unattended runs
 
-- **`ARIES_WALLET_PASSWORD`** — when set and non-empty, every command uses it
-  instead of prompting for the password (both first-time init and later unlocks).
-  This is the hook this skill relies on; the value comes from the keychain.
 - **`ARIES_WALLET_NON_INTERACTIVE=1`** — refuses terminal password and
-  recovery-phrase prompts, so a missing password fails fast (`Wallet is locked…`)
-  instead of hanging an unattended run on a prompt. Set it on every unattended
+  recovery-phrase prompts, so a locked wallet fails fast (`Wallet is locked…`)
+  instead of hanging an unattended run on a prompt. Private-key access then needs
+  an unlocked session or `ARIES_WALLET_PASSWORD`. Set it on every unattended
   invocation.
+- **`xl1-wallet unlock --ttl <seconds>`** — stores a short-lived encrypted session
+  in the wallet home, so later commands against the same home run without the
+  password until the TTL ends. `xl1-wallet lock` clears it.
+- **`ARIES_WALLET_PASSWORD`** — when set and non-empty, every command uses it
+  instead of prompting (first-time init and later unlocks alike). It is the
+  user's to set, in the environment the run executes in; the agent never sets it.
 - **`--password-fd 3`** — accepted by every command; reads the current password
   from inherited descriptor 3, ahead of `ARIES_WALLET_PASSWORD` and of
   `ARIES_WALLET_NON_INTERACTIVE=1`, which keeps it out of the process
-  environment. Only descriptor 3 is accepted, read once and exactly as given
-  (no newline stripped):
-  `xl1-wallet balance 0 --json --password-fd 3 3< <(printf %s "$(security find-generic-password -a "$USER" -s "$KEYCHAIN_SERVICE" -w)") </dev/null`
-  (bash/zsh process substitution; a here-string adds a newline and fails).
+  environment. Only descriptor 3 is accepted, read once and exactly as given (no
+  newline stripped): bash/zsh process substitution with `printf %s` works, and a
+  here-string fails because it adds a newline. It suits a wrapper the user writes
+  around their own password source; the agent's flows below do not use it.
 - **`XL1_WALLET_HOME`** — overrides the wallet storage directory (default
   `~/.xl1/wallet/cli`). Use a dedicated directory so the test wallet is isolated
   from any real wallet on the machine.
 - Seed phrases are encrypted at rest under the wallet home; commands needing key
-  access decrypt with the password.
+  access decrypt with the password or an unlocked session.
 
 ## One-time setup
 
-Do this once per machine. All steps are scripted — no prompts.
+Do this once per machine. Step 2 is the user's; the agent runs the rest.
 
-**1. Choose an isolated wallet home and keychain identifiers.**
+**1. Choose an isolated wallet home.**
 
 ```sh
 export XL1_WALLET_HOME="$HOME/.xl1/wallet/sequence-test"   # isolated from any real wallet
-KEYCHAIN_SERVICE="xl1-wallet-sequence"                      # keychain entry name
 ```
 
 Keep `XL1_WALLET_HOME` exported (or re-export it) on **every** unattended run so
-the CLI targets the test wallet, not the default home.
+the CLI targets the test wallet, not the default home. The user's terminal must
+use the same path.
 
-**2. Generate a strong password and store it in the keychain.**
+**2. Ask the user to create the wallet in their own terminal.**
+
+> Please create the Sequence test wallet in your own terminal:
+>
+> ```sh
+> export XL1_WALLET_HOME="$HOME/.xl1/wallet/sequence-test"
+> xl1-wallet create --label sequence-test
+> ```
+>
+> When it asks for a password, use a new one for this test wallet only, and keep
+> it in your password manager. `create` shows the recovery phrase once; don't
+> paste it or the password into this chat. Then unlock the wallet so I can finish
+> the setup: `xl1-wallet unlock --ttl 900`.
+
+The first wallet in a home is auto-activated. If the home already contains a
+wallet, a new one is not auto-activated — `xl1-wallet use <id>` selects it.
+
+**3. Select Sequence and derive the root account.** Once the user has unlocked
+the wallet:
 
 ```sh
-# Generate once and store; -U updates the entry if it already exists.
-PW="$(openssl rand -base64 24)"
-security add-generic-password -a "$USER" -s "$KEYCHAIN_SERVICE" -w "$PW" -U
-unset PW   # do not keep the plaintext around
-```
+export XL1_WALLET_HOME="$HOME/.xl1/wallet/sequence-test"
+export ARIES_WALLET_NON_INTERACTIVE=1
 
-**3. Create the wallet, non-interactively, using the keychained password.**
-
-```sh
-export ARIES_WALLET_PASSWORD="$(security find-generic-password -a "$USER" -s "$KEYCHAIN_SERVICE" -w)"
-
-xl1-wallet create --label sequence-test        # the FIRST wallet in a home is auto-activated
 xl1-wallet network use xl1-sequence            # select the Sequence testnet
 xl1-wallet account derive 0 --label root       # derive the funding/root account (offset 0)
 ```
-
-`create` prints the recovery phrase to stdout **once**. In an isolated,
-disposable testnet home this is low-risk, but don't persist that output into
-logs you keep. If the home already contains a wallet, a new one is not
-auto-activated — run `xl1-wallet use <id>` to select it.
 
 The `network use xl1-sequence` step is **mandatory**: a fresh wallet home's
 active network is `xl1-mainnet`, and skipping the step points every later
@@ -124,8 +152,21 @@ ROOT_ADDR="$(xl1-wallet account show 0 --json | jq -r .address)"
 echo "Fund this Sequence address: $ROOT_ADDR"
 ```
 
-Always `unset ARIES_WALLET_PASSWORD` when a batch of commands is done if the shell
-persists, so the plaintext isn't left in the environment longer than needed.
+## Unlocking a run (the user's step)
+
+Before each unattended run, the user unlocks the test wallet in one of two ways:
+
+- **Unlock session (preferred for local runs).** In their own terminal, with the
+  same `XL1_WALLET_HOME`, the user runs `xl1-wallet unlock --ttl <seconds>`,
+  sized to the run, and types the password from their password manager. The
+  agent's commands use the cached session until it expires; the password never
+  enters the agent's environment. `xl1-wallet lock` ends it early.
+- **Environment variable (CI, or runs longer than a session).** The user maps the
+  password from their secret store to `ARIES_WALLET_PASSWORD` in the environment
+  the run executes in (for example, a CI secret exposed to that job only, or the
+  shell they start the run from), and removes it when the run ends. In docs and
+  config examples, write the value as the placeholder `YOUR_WALLET_PASSWORD`,
+  never a real one.
 
 ## Funding the wallet (requires the user)
 
@@ -139,7 +180,6 @@ Sequence test tokens** to the root address, and make the network explicit:
 Then poll the balance until it arrives:
 
 ```sh
-export ARIES_WALLET_PASSWORD="$(security find-generic-password -a "$USER" -s "$KEYCHAIN_SERVICE" -w)"
 until [ "$(xl1-wallet balance 0 --json | jq -r '.atto')" != "0" ]; do
   echo "waiting for Sequence test funds…"; sleep 15
 done
@@ -152,13 +192,12 @@ credentials).
 
 ## Running unattended tests
 
-Every unattended invocation follows the same shape: export the password from the
-keychain, (re-)export the isolated wallet home, refuse prompts, run commands
-with `--json`.
+Every unattended invocation follows the same shape: the user has unlocked the
+wallet for the run; (re-)export the isolated wallet home, refuse prompts, and
+run commands with `--json`.
 
 ```sh
 export XL1_WALLET_HOME="$HOME/.xl1/wallet/sequence-test"
-export ARIES_WALLET_PASSWORD="$(security find-generic-password -a "$USER" -s xl1-wallet-sequence -w)"
 export ARIES_WALLET_NON_INTERACTIVE=1
 ```
 
@@ -180,14 +219,8 @@ xl1-wallet tx broadcast signed-transaction.json
 ```
 
 Prefer `--dry-run` first to validate the transaction plan, then submit. Parse the
-`--json` output rather than scraping text.
-
-### Optional: session unlock
-
-`xl1-wallet unlock --ttl <seconds>` caches a short-lived encrypted session so
-follow-up commands skip the prompt. With `ARIES_WALLET_PASSWORD` set from the
-keychain you don't need it, but it's available if you prefer not to keep the env
-var exported across a long run. `xl1-wallet lock` clears the session.
+`--json` output rather than scraping text. If the session expires mid-run, the
+next command fails with `Wallet is locked…`: stop and ask the user to unlock again.
 
 ## Guardrail: verify the network before every send
 
@@ -216,17 +249,18 @@ network in a fresh home. This skill's flows are valid **only** for
 
 ## Rotation / teardown
 
-The test wallet is disposable. To rotate or tear down:
+The test wallet is disposable. To rotate or tear it down:
 
 ```sh
-xl1-wallet reset --confirm=RESET --yes                             # delete wallet CLI files in this XL1_WALLET_HOME
-security delete-generic-password -a "$USER" -s xl1-wallet-sequence # remove the keychain entry
+xl1-wallet lock                          # end any unlocked session
+xl1-wallet reset --confirm=RESET --yes   # delete wallet CLI files in this XL1_WALLET_HOME
 ```
 
 A bare `xl1-wallet reset` asks you to type `RESET` and then confirm, and under
 `ARIES_WALLET_NON_INTERACTIVE=1` it refuses without both flags. Reset needs no
 password, removes only the CLI's own wallet files, and leaves the directory and
-unrelated files in place.
+unrelated files in place. The user then deletes the test wallet's password from
+their password manager or secret store.
 
 Because only test tokens are ever at risk, a compromised test wallet costs
 nothing — recreate it and re-fund.
