@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 // Zero-dep validator for Agent Skills frontmatter, concrete schema examples,
 // relative links / anchors, and the skill-stack layering rules.
-// Usage: node scripts/validate-skills.mjs <skills-dir>
+// Usage: node scripts/validate-skills.mjs [--rendered] <skills-dir>
 // Exits non-zero on invalid skills, emitting GitHub-style ::error annotations.
 // Upward cross-layer links are reported as a non-fatal ::warning summary.
+//
+// --rendered checks a rendered plugin's skills/ tree, which may hold only part
+// of the stack: the Claude render splits the skills across plugins and points
+// links between plugins at the public source repo. The layer rules (layer
+// metadata, `## Skill layers` bullets, upward links) describe the whole stack,
+// so they are checked on the source tree only; everything else still runs.
 
 import { existsSync, readdirSync, readFileSync, lstatSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -348,7 +354,7 @@ function validateLinks(skillsDir, skills) {
         if (parsed.anchor && target.endsWith('.md') && statSync(target).isFile() && !anchorsOf(target).has(parsed.anchor)) {
           err(file, link.line, `broken anchor ${JSON.stringify(link.target)}: no heading in ${displayPath(target)} has the slug "${parsed.anchor}"`, 'link-anchor')
         }
-        if (from.isStub || !to || to === from || to.isStub || from.layer === null || to.layer === null) continue
+        if (from.isStub || !to || to === from || to.isStub || from.layer == null || to.layer == null) continue
         if (section && link.line >= section.line && link.line < section.endLine) continue
         if (linkDirection(from.layer, to.layer) !== 'up') continue
         const key = `${from.name}→${to.name}`
@@ -384,9 +390,12 @@ function reportUpwardLinks(upward) {
 }
 
 function main() {
-  const skillsDirArg = argv[2]
-  if (!skillsDirArg) {
-    console.error('usage: node scripts/validate-skills.mjs <skills-dir>')
+  const args = argv.slice(2)
+  const isRendered = args.includes('--rendered')
+  const positional = args.filter((arg) => arg !== '--rendered')
+  const skillsDirArg = positional[0]
+  if (!skillsDirArg || positional.length > 1 || positional[0].startsWith('--')) {
+    console.error('usage: node scripts/validate-skills.mjs [--rendered] <skills-dir>')
     exit(2)
   }
   const skillsDir = resolve(skillsDirArg)
@@ -415,8 +424,12 @@ function main() {
     const skill = validateSkill(skillsDir, name)
     if (skill) skills.set(name, skill)
   }
-  validateLayers(skills)
-  reportUpwardLinks(validateLinks(skillsDir, skills))
+  if (isRendered) {
+    validateLinks(skillsDir, skills)
+  } else {
+    validateLayers(skills)
+    reportUpwardLinks(validateLinks(skillsDir, skills))
+  }
   if (errorCount > 0) {
     const byRule = [...errorsByRule].map(([rule, n]) => `${rule}: ${n}`).join(', ')
     console.error(`\nvalidation failed with ${errorCount} error(s) — ${byRule}`)

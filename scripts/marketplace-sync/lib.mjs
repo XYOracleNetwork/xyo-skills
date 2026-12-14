@@ -7,19 +7,29 @@ import { isRedirectStub, parseMetadata } from '../skill-layers.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 
-const USAGE = `\
-Usage: <renderer> --out <dir> [--source <repo-root>] [--version <vX.Y.Z>]
+function usage(flags) {
+  const extra = flags.map(({ flag, help }) => `\n  ${flag.padEnd(10)}  ${help}`).join('');
+  return `\
+Usage: <renderer> --out <dir> [--source <repo-root>] [--version <vX.Y.Z>]${flags.map(({ flag }) => ` [${flag}]`).join('')}
 
 Options:
   --out       Output directory for the rendered marketplace tree (required).
   --source    Source repo root (default: this checkout).
-  --version   Override the version baked into manifests (default: metadata.json).
+  --version   Override the version baked into manifests (default: metadata.json).${extra}
   -h, --help  Show this message.`;
+}
 
-function parseArgs(argv) {
-  const args = { out: null, source: null, version: null };
+// `flags` are renderer-specific booleans, `{ flag: '--name', help }`; each
+// parses to `args.flags.name = true`.
+function parseArgs(argv, flags) {
+  const USAGE = usage(flags);
+  const args = { out: null, source: null, version: null, flags: {} };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (flags.some(({ flag }) => flag === arg)) {
+      args.flags[arg.slice(2)] = true;
+      continue;
+    }
     switch (arg) {
       case '--out': args.out = argv[++i]; break;
       case '--source': args.source = argv[++i]; break;
@@ -44,14 +54,14 @@ async function loadMetadata(sourceRoot, versionOverride) {
   return raw;
 }
 
-async function resetManaged(outDir, managedPaths) {
+export async function resetManaged(outDir, managedPaths) {
   await fs.mkdir(outDir, { recursive: true });
   for (const p of managedPaths) {
     await fs.rm(path.join(outDir, p), { recursive: true, force: true });
   }
 }
 
-async function writeJson(file, obj) {
+export async function writeJson(file, obj) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, JSON.stringify(obj, null, 2) + '\n');
 }
@@ -60,7 +70,7 @@ async function writeJson(file, obj) {
 // SKILL.md) exist only so older Skills.sh installs keep resolving. Their
 // canonical copies ship in ariestools-skills' own plugins, so the Claude and
 // Codex trees omit them; validate-plugins.yml asserts that.
-async function listRedirectStubs(skillsDir) {
+export async function listRedirectStubs(skillsDir) {
   const stubs = [];
   for (const entry of await fs.readdir(skillsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
@@ -75,7 +85,7 @@ async function listRedirectStubs(skillsDir) {
   return stubs.sort();
 }
 
-async function copyStaticTree(sourceRoot, outDir, copies) {
+export async function copyStaticTree(sourceRoot, outDir, copies) {
   const skipped = [];
   for (const { from, to, excludeRedirectStubs } of copies) {
     const src = path.join(sourceRoot, from);
@@ -95,26 +105,36 @@ async function copyStaticTree(sourceRoot, outDir, copies) {
   return skipped;
 }
 
-export async function runRenderer({ name, managedPaths, copies, generate }) {
+// A renderer either declares `managedPaths` + `copies` + `generate` (copy a
+// path allowlist, then write the JSON manifests `generate` returns), or takes
+// over with `render(ctx)`, which writes the tree itself and returns
+// `{ manifests, skipped }`. `ctx` is `{ source, out, metadata, args }`.
+export async function runRenderer({ name, managedPaths, copies, generate, render, flags = [] }) {
   try {
-    const args = parseArgs(process.argv.slice(2));
+    const args = parseArgs(process.argv.slice(2), flags);
     const source = args.source ? path.resolve(args.source) : REPO_ROOT;
     const out = path.resolve(args.out);
     const metadata = await loadMetadata(source, args.version);
 
-    await resetManaged(out, managedPaths);
-    const skipped = await copyStaticTree(source, out, copies);
-
-    const files = generate({ metadata });
-    for (const [relPath, obj] of Object.entries(files)) {
-      await writeJson(path.join(out, relPath), obj);
+    let manifests;
+    let skipped;
+    if (render) {
+      ({ manifests, skipped } = await render({ source, out, metadata, args }));
+    } else {
+      await resetManaged(out, managedPaths);
+      skipped = await copyStaticTree(source, out, copies);
+      const files = generate({ metadata });
+      for (const [relPath, obj] of Object.entries(files)) {
+        await writeJson(path.join(out, relPath), obj);
+      }
+      manifests = Object.keys(files);
     }
 
     console.log(`✓ Rendered ${name} marketplace tree`);
     console.log(`  source:    ${source}`);
     console.log(`  out:       ${out}`);
     console.log(`  version:   ${metadata.version}`);
-    console.log(`  manifests: ${Object.keys(files).join(', ')}`);
+    console.log(`  manifests: ${manifests.join(', ')}`);
     if (skipped.length > 0) console.log(`  skipped:   ${skipped.join(', ')} (redirect stubs; Skills.sh only)`);
   } catch (err) {
     console.error(`✗ ${err.message}`);

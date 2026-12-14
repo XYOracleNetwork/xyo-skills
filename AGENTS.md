@@ -42,15 +42,18 @@ The Claude Code and Codex marketplaces want incompatible repository layouts, so 
 The render pipeline lives at `scripts/marketplace-sync/`:
 
 - **`metadata.json`** — single canonical, marketplace-agnostic plugin metadata. Contains version, description, keywords, author, category, brand assets, capabilities. Edit this when changing what's advertised in any marketplace.
-- **`build-claude.mjs`** — reads `metadata.json` and emits the Claude marketplace tree (`.claude-plugin/{marketplace,plugin}.json` + `skills/` + `assets/` + `LICENSE`). `skills/` is the eight real skills: redirect stubs are excluded.
+- **`build-claude.mjs`** — reads `metadata.json` and emits the Claude marketplace tree. By default the skills are **split across several plugins**: a root `.claude-plugin/marketplace.json` + `README.md` + `LICENSE`, and `plugins/<name>/{.claude-plugin/plugin.json,README.md,LICENSE,skills/}` per plugin. The split exists because the Claude plugin directory refuses a plugin folder from an organization that is not Verified when it holds more than 500 KiB of non-image files or ships scripts. `--combined` emits the earlier single plugin (`.claude-plugin/{marketplace,plugin}.json` + `skills/` + `assets/` + `LICENSE`) for local development and the eval runner. Either way the eight real skills ship and the redirect stubs do not.
+- **`claude-plugins.mjs`** — the Claude split. It defines each plugin's skills and dependencies and which plugins are submitted to the directory (`directory: true`). It also rewrites each relative link that crosses into another plugin to the same file in this repo on GitHub at the release tag. The `xyo-skills` plugin is a bundle with no skills that depends on all the others, so existing `xyo-skills@xyo-skills` installs keep the whole set. Every new skill must be added to exactly one plugin; the renderer fails otherwise.
+- **`check-claude-directory.mjs`** — fails when a `directory: true` plugin in a rendered Claude tree would be refused by the directory (file types, 500 KiB of non-image files, 256 KiB per file, 512 files, README of 40+ words, LICENSE).
 - **`build-codex.mjs`** — same, for Codex. Codex nests the plugin payload under `plugins/xyo-skills/`, so the tree is `.agents/plugins/marketplace.json` + `plugins/xyo-skills/.codex-plugin/plugin.json` + `plugins/xyo-skills/{skills,assets}/` + `LICENSE`.
 - **`lib.mjs`** — shared CLI / output / copy plumbing, including the redirect-stub filter: any skill whose `SKILL.md` frontmatter has `metadata.status: redirect` or `metadata.internal: true` is left out of both trees (stub detection is shared with the validator via `scripts/skill-layers.mjs`).
 
 When a marketplace changes its required schema, edit the corresponding renderer — `metadata.json` stays marketplace-neutral. Render locally before pushing:
 
 ```shell
-pnpm sync:claude --out .preview/claude   # inspect the would-be Claude tree
-pnpm sync:codex  --out .preview/codex    # inspect the would-be Codex tree
+pnpm sync:claude --out .preview/claude-split   # inspect the would-be (split) Claude tree
+node scripts/marketplace-sync/check-claude-directory.mjs .preview/claude-split
+pnpm sync:codex  --out .preview/codex          # inspect the would-be Codex tree
 ```
 
 `.preview/` is gitignored. Release-please owns the version: `version.txt` is the source of truth (`release-type: "simple"`), and the `extra-files` in `release-please-config.json` cascade it into `metadata.json` (`$.version`) and into `metadata.version` of every `SKILL.md` (the `# x-release-please-version` marker; the stubs included). The release workflow then bakes the release tag into every rendered manifest via the renderer's `--version` flag.
@@ -113,14 +116,15 @@ Upward links in body text (a lower layer linking a higher one, outside `## Skill
 - Don't bump versions by hand — release-please owns those files. Anchored at `b1bc7eb`; older `feat:`/`fix:` commits are not rolled forward.
 
 **CI:**
-- `validate-plugins.yml` (push/PR to `main`/`develop`) — runs both renderers into tmp dirs and validates the generated manifests pass marketplace structural assertions; asserts neither tree contains `evals/` or a redirect stub (`skills/xy-development`, `skills/xy-toolchain`) and both contain the eight real skills; re-runs the skill validator on each rendered `skills/` tree so no link dangles into an excluded stub; and fails if either tree has an SVG with a `<style>` element (Anthropic's plugin directory refuses them, so SVGs under `assets/` set fills as attributes) or a skill that reads or stores an OS-keychain password. Also verifies the scaffold runtime in `skills/xl1-scaffold/` is in sync with its TS source.
-- `validate-skills.yml` (PRs touching `skills/**` or `scripts/*.mjs`) — runs the script unit tests (`node --test scripts/*.test.mjs`) and `node scripts/validate-skills.mjs skills`.
+- `validate-plugins.yml` (push/PR to `main`/`develop`) — runs the renderers (split and `--combined` Claude, Codex) into tmp dirs and validates the generated manifests pass marketplace structural assertions, including that every Claude plugin's dependencies are listed and the `xyo-skills` bundle exists. It runs `check-claude-directory.mjs` on the split tree, and asserts no tree contains `evals/` or a redirect stub (`skills/xy-development`, `skills/xy-toolchain`) and each contains the eight real skills (in the split tree, each in exactly one plugin). It fails if a shipped tree has an SVG with a `<style>` element (Anthropic's plugin directory refuses them, so SVGs under `assets/` set fills as attributes) or a skill that reads or stores an OS-keychain password. It then re-runs the skill validator on each rendered `skills/` tree so no link dangles into an excluded stub, with `--rendered` for split plugins, which hold only part of the stack, so the whole-stack layer rules apply to the source only. It also verifies the scaffold runtime in `skills/xl1-scaffold/` is in sync with its TS source.
+- `validate-skills.yml` (PRs touching `skills/**`, `scripts/*.mjs` or `scripts/marketplace-sync/**`) — runs the script unit tests (`node --test scripts/*.test.mjs`) and `node scripts/validate-skills.mjs skills`.
 - `release-please.yml` (push to `main`) — opens/merges release PRs. When release-please tags a release, the follow-up `sync-marketplaces` job renders and pushes to `xyo-claude-plugin` and `xyo-codex-plugin` (matrix; `fail-fast: false`).
 - `lint-pr-title.yml`, `sync-main-to-develop.yml` — see **Releases** above.
 
 To validate manifest generation locally:
 ```shell
-pnpm sync:claude --out .preview/claude && jq empty .preview/claude/.claude-plugin/*.json
+pnpm sync:claude --out .preview/claude-split && jq empty .preview/claude-split/.claude-plugin/marketplace.json .preview/claude-split/plugins/*/.claude-plugin/plugin.json
+node scripts/marketplace-sync/check-claude-directory.mjs .preview/claude-split
 pnpm sync:codex  --out .preview/codex  && jq empty .preview/codex/.agents/plugins/marketplace.json .preview/codex/plugins/xyo-skills/.codex-plugin/plugin.json
 ```
 
@@ -170,11 +174,11 @@ pnpm lint:fix                               # auto-fix lint issues
 Claude Code:
 
 ```shell
-pnpm sync:claude --out .preview/claude
+pnpm sync:claude --out .preview/claude --combined
 claude --plugin-dir .preview/claude
 ```
 
-Re-run `pnpm sync:claude` (or `/reload-plugins` if you're only editing files inside `.preview/claude/skills/` directly) after each skill change.
+`--combined` loads every skill as one plugin with its relative links intact, so links resolve to your working copy; the default split layout would send links between plugins to GitHub. Re-run `pnpm sync:claude --out .preview/claude --combined` (or `/reload-plugins` if you're only editing files inside `.preview/claude/skills/` directly) after each skill change.
 
 Codex: register the rendered tree as a local marketplace:
 
