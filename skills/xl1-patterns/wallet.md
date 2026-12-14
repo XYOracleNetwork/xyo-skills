@@ -156,5 +156,6 @@ This is exactly what `useGrantedAccounts` — and through it `useConnectAccount`
 
 - [Browser UX — Wallet Connection](browser-ux.md#wallet-connection) — the connection UI lifecycle built on these permissions
 - [Browser Gateway](../xl1-knowledge/gateway-browser.md) — the providers and hooks that bring the wallet into React
+- [Shared Test Vectors — `xl1-browser`](../xl1-knowledge/vectors.md#xl1-browser-browser-wallet-interface) — deterministic wire and capability vectors (`permissions-and-datalakes.json`, `signer-and-jwt.json`, `wallet-signing.json`, `page-global.json`, `message-transport.json`) used to verify Chrome, iOS `WKWebView`, and Android `WebView` wallet compatibility
 - [Datalakes](../xl1-knowledge/datalakes.md) — the public HTTP path that replaces the (intentionally absent) public datalake permission
 - [XL1 Identity & Wallets](../xl1-knowledge/identity.md) — backend (non-browser) wallet creation; the address derivation that matches what the browser wallet shows on the same seed
