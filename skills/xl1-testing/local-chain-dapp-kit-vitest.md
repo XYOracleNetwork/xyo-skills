@@ -6,9 +6,8 @@
 > preset. Prefer this over babysitting a background `xl1 start` process whenever
 > the consumer can depend on published dapp-kit packages.
 
-This is the publicly installable analog of the XYO-internal
-[apiLocal harness](local-chain-vitest.md): no restricted `@xyo-network/chain-test`
-packages, and the chain is the published `xl1` CLI. This doc covers the choice,
+Every package it needs is public, and the chain is the published `xl1` CLI.
+This doc covers the choice,
 a first green spec, and the gotchas; the package README on
 [npm](https://www.npmjs.com/package/@xyo-network/dapp-kit-vitest-config) is the
 full reference (installer table and override shapes, `optInOnly` resolution
@@ -19,12 +18,12 @@ mainnet qualification.
 
 ## Which route to take
 
-| | [Public `xl1 start`](local-chain.md) | **This preset (`local-xl1`)** | [Internal `apiLocal`](local-chain-vitest.md) |
-|---|---|---|---|
-| Packages | public CLI + SDK | **public** `@xyo-network/dapp-kit-vitest-config` | restricted `xl1-vitest-config` (+ chain-test) |
-| Chain lifecycle | you start/stop | vitest `beforeAll` / `afterAll`, per spec file | same (vitest-owned) |
-| Chain runtime | published `xl1` CLI | published `xl1` CLI (`api` + `producer` + `finalizer`) | in-process / restricted orchestrator |
-| Who should use it | any public consumer | **default for new public / dapp-kit consumers** | XYO-internal monorepos only |
+| | [Public `xl1 start`](local-chain.md) | **This preset (`local-xl1`)** |
+|---|---|---|
+| Packages | public CLI + SDK | **public** `@xyo-network/dapp-kit-vitest-config` |
+| Chain lifecycle | you start/stop | vitest `beforeAll` / `afterAll`, per spec file |
+| Chain runtime | published `xl1` CLI | published `xl1` CLI (`api` + `producer` + `finalizer`) |
+| Who should use it | any public consumer | **default for new public / dapp-kit consumers** |
 
 ## Install
 
@@ -59,14 +58,13 @@ export default defineDappKitVitestConfig({
 `installers: { localXl1: true }` behaves the same; the explicit flag only
 documents intent. With no `installers` it is an offline-only config that keeps
 `@ariestools/vitest-config`'s node project name (`node`) and browser routing
-(shared specs re-run), so adoption avoids the
-[internal preset's](local-chain-vitest.md) silent topology changes.
+(shared specs re-run), so adopting it does not silently change the test
+topology.
 
 `installers: true` enables all six catalog ids, and every one stays opt-in
 (registers only when selected with `--project <name>`). Only three boot a chain:
 `localXl1` (`local-xl1`); `apiLocal` (`api-local` — the same public chain for
-`spec/api-local/**` specs, so a public repo can keep that layout without the
-restricted [`xl1-vitest-config`](local-chain-vitest.md)); and
+`spec/api-local/**` specs, so a repo can keep that layout); and
 `localEventPublisher` (its own chain **plus** a wake publisher — see
 [below](#local-chain-with-event-kit-publication)). `localDatalake`,
 `localSystem`, and `localBrowser` boot **nothing** — they only serialize heavier
@@ -177,6 +175,5 @@ before shipping.
 ## Cross-references
 
 - [XL1 dApp Kit](../xl1-dapp-kit/SKILL.md) / [Conformance](../xl1-dapp-kit/conformance.md)
-- [Local chain via apiLocal](local-chain-vitest.md) — XYO-internal only (restricted `xl1-vitest-config`, not this preset's public `apiLocal`)
 - [Local `xl1 start`](local-chain.md) — manual public escape hatch
 - [Package README](https://www.npmjs.com/package/@xyo-network/dapp-kit-vitest-config) — full installer, glob, and export reference

@@ -4,7 +4,6 @@ Authoritative, deterministic JSON test vectors for **XL1 Chain Protocol**, **XL1
 
 - **Primary domain:** `https://vectors.protocol.xl1.network` (`/manifest.json` rewrites to `/vectors/xl1-protocol/manifest.json`)
 - **Root catalog (all groups):** `https://vectors.protocol.xl1.network/vectors/manifest.json`
-- **Source repository:** [`XYOracleNetwork/web-vectors.protocol-astro`](https://github.com/XYOracleNetwork/web-vectors.protocol-astro)
 - **CORS:** Every `/vectors/**/*.json` file is served statically with `Access-Control-Allow-Origin: *`.
 
 For the underlying XYO Protocol 2.0 and `xyo-client` vectors (accounts, HD/ML-DSA-65 wallets, canonical JSON payload hashing, BoundWitnesses, sequences, HURI, Archivist pagination), see [Shared Test Vectors (XYO)](../xyo-knowledge/vectors.md).
@@ -41,7 +40,7 @@ Key wire rules captured in `rpc-methods.json`:
 
 Group manifest: `https://vectors.protocol.xl1.network/vectors/xl1-browser/manifest.json`
 
-Reference implementation: [`@xyo-network/wallet-xl1-chrome`](https://github.com/XYOracleNetwork/wallet-xl1-chrome). Native mobile wallets (iOS `WKWebView` and Android `WebView`) and browser-wallet integrations verify dApp compatibility against this group.
+Reference implementation: the XL1 Wallet browser extension. Native mobile wallets (iOS `WKWebView` and Android `WebView`) and browser-wallet integrations verify dApp compatibility against this group.
 
 | File | Contents |
 |---|---|

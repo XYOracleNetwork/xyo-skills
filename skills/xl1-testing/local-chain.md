@@ -14,19 +14,12 @@ or network latency.
 
 This method uses only **publicly installable** packages:
 
-- `@xyo-network/xl1-cli` (the `xl1` binary) — a self-contained bundle; `npm i`
-  pulls no restricted `@xyo-network/*` runtime packages.
+- `@xyo-network/xl1-cli` (the `xl1` binary) — a self-contained bundle.
 - `@xyo-network/xl1-sdk` — the client SDK you already use for dApp code.
 
 > Prefer **[`@xyo-network/dapp-kit-vitest-config`](local-chain-dapp-kit-vitest.md)**
 > when you want vitest to own the chain lifecycle (public packages, one chain per
 > spec file). This `xl1 start` doc is the manual / session escape hatch.
->
-> The XYO-internal `apiLocal` harness
-> (`@xyo-network/xl1-vitest-config` / `chain-test`, restricted) is documented in
-> [local-chain-vitest.md](local-chain-vitest.md) for internal monorepos only.
-> A restricted package returns `E404` to an unauthenticated `npm view` — check
-> `npm whoami` before concluding one does not exist.
 
 ## What the local chain is (and isn't)
 
@@ -43,8 +36,7 @@ surface a dApp exercises. It serves no XL1 `/dataLake`, so off-chain bodies
 have nowhere to land (see the [verify script notes](#verify-script)).
 
 It is **not** a substitute for Sequence validation:
-- No EVM staking-contract layer (that is the XYO team's internal `hardhat` test
-  projects, which depend on restricted packages — out of reach and out of scope).
+- No EVM staking-contract layer (out of scope here).
 - In-memory storage **resets every run** (deterministic, but nothing persists).
 - The chain id is generated fresh per boot (ephemeral).
 
@@ -319,10 +311,6 @@ Two traps:
   chain, so a new chain publishing over the old objects serves a stale head,
   and the indexer fails with `Ceiling N exceeds source head M`.
 
-A reference config, run against `@xyo-network/xl1-cli` 5.6.1 and including the
-pin, lives in the `XYOracleNetwork/wallet-xl1-chrome` repo at
-`packages/e2e/fixtures/local-chain/xl1.config.json`.
-
 ## Teardown
 
 Stop the foreground process with Ctrl-C (or `kill` the backgrounded PID in CI).
@@ -332,7 +320,7 @@ stop chain-serve as well; its buckets survive an `xl1` restart.
 
 ## Cross-References
 
-- [Local chain via the vitest harness](local-chain-vitest.md) — the XYO-internal route to the same chain, with vitest owning the lifecycle.
+- [Local chain via dApp Kit Vitest](local-chain-dapp-kit-vitest.md) — the same chain with vitest owning the lifecycle (public packages).
 - [Headless testnet verification](headless-testnet-verification.md) — the same signer/verify pattern against the live Sequence testnet; validate there before production.
 - [Local chain + Aries data-lake fixture](local-chain-datalake.md) — add an independently hosted data/object lake to the local chain.
 - [Full local XL1 dApp stack](local-dapp-stack.md) — add a real reducer, coherent state/index publication, and public consumer verification.

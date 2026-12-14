@@ -3,8 +3,8 @@ name: xyo-sub-protocol
 description: >-
   Use when drafting, reviewing, or implementing shared wire and verification
   rules for an XYO sub-protocol on XL1. Covers the single WHITEPAPER.md pattern,
-  a worked example, and implementation package boundaries. XYO Chronicle illustrates
-  a specification-only repository and Statement Graph an implemented protocol.
+  a worked example, and implementation package boundaries. A specification-only
+  draft and Statement Graph, an implemented protocol, illustrate both stages.
 metadata:
   version: 1.1.46 # x-release-please-version
   layer: 10
@@ -14,7 +14,7 @@ metadata:
 
 **Skill identity.** Report as `xyo-sub-protocol v<version>` from this file's `metadata.version`.
 
-Use this skill when two producers or readers need to agree on the meaning of the same XYO or XL1 evidence. If the repository consumes an existing protocol to build an application, keep its vocabulary, views, storage and deployment decisions with that application. [LifeHash](https://github.com/XYOracleNetwork/lifehash) is a consumer of Statement Graph.
+Use this skill when two producers or readers need to agree on the meaning of the same XYO or XL1 evidence. If the repository consumes an existing protocol to build an application, keep its vocabulary, views, storage and deployment decisions with that application. An application built on Statement Graph is a consumer, not a sub-protocol.
 
 ## Skill layers
 
@@ -40,9 +40,9 @@ A draft can ship a portable schema in `schemas/` and example data in `examples/`
 
 ## Two examples of the same pattern
 
-**XYO Chronicle — specification only.** XL1 carries an operator transaction referencing the root hash of a private commitment. The reader verifies disclosed bodies and signed links against that commitment. Chronicle owns its private wire grammar and inherits XYO's Bound Witness format. In the worked disclosure one planner record is produced and one is declared withheld. Remove block 102 from the modeled chain view and the two endpoint inclusions can still be checked, while accounting for every operator transaction in the interval becomes incomplete. The signatures are real and finality is modeled. This is a worked example in a draft with no verifier package. [White paper §6](https://github.com/XYOracleNetwork/chronicle/blob/2aceb7e722fa4e9905b3139fb02220df7b9b686d/WHITEPAPER.md#6-one-worked-disclosure) · [Disclosure and expected observations](https://github.com/XYOracleNetwork/chronicle/blob/2aceb7e722fa4e9905b3139fb02220df7b9b686d/examples/disclosure.json)
+**A specification-only protocol (illustrative).** Suppose XL1 carries an operator transaction referencing the root hash of a commitment the operator keeps off-chain. The reader verifies disclosed bodies and signed links against that commitment. The protocol owns the wire grammar of its committed records and inherits XYO's Bound Witness format. Its worked disclosure produces one record and declares another withheld. Remove one block from the modeled chain view and the two endpoint inclusions can still be checked, while accounting for every operator transaction in the interval becomes incomplete. The paper says which parts are real (for example, the signatures) and which are modeled (for example, finality). That is a complete worked example for a draft that has no verifier package yet.
 
-**XL1 Statement Graph — implemented.** A transaction elevates the Claim hash, and the reader must obtain the matching Claim body from that same finalized block. A missing or mismatched carrier stops the scan even if a datalake has a copy. The chain-admitted Claim grammar belongs to `@xyo-network/xl1-protocol` and is re-exported by Statement Graph. Statement Graph owns the rules that turn accepted claims into graph records. Its fold fixtures give expected records and rejection outcomes. For example, a valid single-hash Claim materializes one record. If a Claim names several object hashes and one is absent from the transaction, the entire Claim fails the co-commit rule. [Protocol and package map](https://github.com/XYOracleNetwork/xl1-statement-graph/blob/89441665d1a277182f7b5a777a810d92ad60b7ce/README.md) · [Fold vectors](https://github.com/XYOracleNetwork/xl1-statement-graph/blob/89441665d1a277182f7b5a777a810d92ad60b7ce/packages/schemas/fixtures/fold.json)
+**XL1 Statement Graph — implemented.** A transaction elevates the Claim hash, and the reader must obtain the matching Claim body from that same finalized block. A missing or mismatched carrier stops the scan even if a datalake has a copy. The chain-admitted Claim grammar belongs to `@xyo-network/xl1-protocol` and is re-exported by Statement Graph. Statement Graph owns the rules that turn accepted claims into graph records. Its fold fixtures give expected records and rejection outcomes. For example, a valid single-hash Claim materializes one record. If a Claim names several object hashes and one is absent from the transaction, the entire Claim fails the co-commit rule. The fold fixtures ship as `fixtures/fold.json` in the published [`@xyo-network/xl1-statement-graph-schemas`](https://www.npmjs.com/package/@xyo-network/xl1-statement-graph-schemas) package.
 
 To choose the grammar's owner, ask what XL1 itself must recognize. If a new XL1 admission rule requires block producers to carry a particular payload type, define its admission grammar upstream. If a transaction only references a privately defined object by hash, its format stays with the protocol that defines it.
 
@@ -53,11 +53,11 @@ Let the code's responsibilities determine the package map. Statement Graph illus
 | Surface | What belongs there |
 |---|---|
 | `schemas` | Shareable wire types, parsers and fixtures. Re-export upstream-owned grammar. A draft JSON schema can become an input to this package. |
-| `protocol` | Pure verification or state transitions over explicit inputs. Chronicle would verify a disclosure here. Statement Graph folds claims. Keep chain and storage I/O at the boundary. |
+| `protocol` | Pure verification or state transitions over explicit inputs. A specification-only protocol would verify its disclosures here once implemented. Statement Graph folds claims. Keep chain and storage I/O at the boundary. |
 | `sdk` | Writers and readers that obtain or submit evidence through caller-supplied interfaces. Statement Graph uses finalized replay and checkpoints because it reconstructs a graph across blocks. |
 | `testing` | Dev-only fakes, fixture builders and scenarios when implementations or adapters need to reuse them. A worked example can become an executable vector by asserting the paper's expected outcome against the code. |
 | Optional runtime | Statement Graph's `engine` and `engine-actor` support local sequencing and hosting. Add a runtime only for a concrete execution model. Product indexes, deployed datalakes and application views belong with their consumers. |
 
-Map actual package responsibilities and exclusions in the README. Document the commands the implementation uses. For example, Statement Graph refreshes pinned fixtures through its refresh script, runs its regular tests in Node and Chromium, and invokes its dev-chain suite separately.
+Map actual package responsibilities and exclusions in the README. Document the commands the implementation uses. For example, an implementation might refresh pinned fixtures through a script, run its regular tests in Node and a browser, and invoke a live dev-chain suite separately.
 
 Test the guarantees the paper makes. For a reader that promises resumable replay, compare a full scan with a resumed scan over the same evidence, including the availability of optional bodies if that affects the result. Passing one implementation's vectors supports a claim about that implementation. An interoperability claim needs separately written implementations to agree on the same evidence. A live-chain claim needs observations from the identified network. For upstream XYO hashing, signing, and Bound Witness baselines use the [XYO Shared Test Vectors](../xyo-knowledge/vectors.md); for upstream XL1 chain, RPC, and browser-wallet baselines use the [XL1 Shared Test Vectors](../xl1-knowledge/vectors.md).

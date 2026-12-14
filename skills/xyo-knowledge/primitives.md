@@ -16,8 +16,8 @@ The Zod schema is the source of truth for a payload. Derive the TypeScript type
 and the `is` / `as` / `to` factories from it. Do not author a new payload as
 `type Foo = Payload<Fields, Schema>` without a matching Zod definition.
 
-Canonical in-tree example:
-`plugins/packages/payload/src/modules/evm-nft-id/Payload/NftId/`. Copy that
+Canonical published example: the NftId payload in `@xyo-network/payload-plugins`
+(`dist/neutral/modules/evm-nft-id/Payload/NftId/`). Copy that
 shape, not a `Payload<Fields, Schema>` interface. Application schemas use a
 namespace you control — see [Schema Naming](best-practices.md#schema-naming).
 

@@ -28,7 +28,7 @@ in xy-toolchain. See [when to use which](#when-to-use-this-vs-full-app-e2e).
 Fully accessible — everything is public third-party tooling
 (`@vitest/browser-playwright`, `playwright`, `vitest`, `msw`, and optionally
 `@ariestools/vitest-config`) exercising your own code plus the public
-`@xyo-network/xl1-sdk`. No restricted packages.
+`@xyo-network/xl1-sdk`.
 
 ## Setup
 
@@ -69,14 +69,6 @@ Spec-directory routing under the preset:
 
 Put browser-only suites under `spec/browser/`. Keep shared logic under plain
 `spec/` when both realms should run it.
-
-> **If the repo switches to `defineXl1VitestConfig`** (the XL1 preset — see
-> [local chain via the vitest harness](local-chain-vitest.md)), this table stops
-> holding: `browserOnly` defaults to `true`, so the browser project includes
-> only `spec/browser/**` and stops re-running shared specs. A repo with no
-> `spec/browser/**` directory gets a browser project that matches nothing and
-> reports `browser — not run`, with no failure. Pass `browserOnly: false` to
-> keep the routing above.
 
 If the preset's default browser options need a force-headless override for a
 particular repo, pass the matching options through `browser` (or compose with
@@ -190,7 +182,6 @@ its README and scripts. Otherwise create one as described in
 ## Cross-References
 
 - [xl1-testing](SKILL.md) — the testing barrel this approach belongs to.
-- [Local chain via the vitest harness](local-chain-vitest.md) — the XL1 vitest preset, and the `browserOnly` default that silently narrows this project.
 - [`xy-toolchain` (ariestools-skills) — testing](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-toolchain/testing.md) — `@ariestools/vitest-config`, `spec/` layout, `xy test` / `xy retest`.
 - [Full-app Playwright e2e](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-toolchain/testing.md#full-app-playwright-e2e) (xy-toolchain, canonical in ariestools-skills) — where a full-app e2e package lives and how to run it with pnpm. Prefer the repo's own e2e package (often `packages/e2e`) when one exists.
 - [Browser Gateway](../xl1-knowledge/gateway-browser.md) — the in-page gateway / `InPageGatewaysProvider` code this mode is well-suited to test.

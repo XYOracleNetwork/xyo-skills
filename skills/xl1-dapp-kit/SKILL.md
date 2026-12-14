@@ -27,7 +27,7 @@ This skill teaches the `@xyo-network/dapp-kit*` application-contract layer. It s
 
 **Maturity:** `@xyo-network/dapp-kit*` is **published on npm** (3.x line, public access, `LGPL-3.0-only`; versions before 2.1.1 were published `UNLICENSED`). Local UC-01..03 and adapters exist; **credentialed hosted / Sequence / production evidence gates can still be open** per consumer — check the deployment's evidence labels. Prefer local conformance via [`@xyo-network/dapp-kit-vitest-config`](../xl1-testing/local-chain-dapp-kit-vitest.md) and the [local dapp-kit stack](../xl1-testing/local-dapp-stack.md#dapp-kit); do not claim hosted qualification from local tests.
 
-**Private upstream.** The dapp-kit source repo is private. Its status file (`docs/STATE.md`), `DAPP_KIT_CONTRACT.md`, `PROGRAM_RULES.md`, the White and Yellow Papers, the `conformance/` vectors, and the private workspace packages are **XYO-internal**. Outside XYO, the reference is each published package's README on npm.
+**Reference.** The dapp-kit source is not public. The reference is each published package's README on npm.
 
 **Skill identity.** Report as `xl1-dapp-kit v<version>` (from this file's `metadata.version`) in every plan, acknowledgement, and completion summary.
 

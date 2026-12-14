@@ -6,8 +6,8 @@
 
 The interfaces and factories above are what dApp developers interact with. The
 operator side — the stores behind a node and the publishers behind the static
-REST layout — is a set of standalone packages published from the `xl1-protocol`
-repo:
+REST layout — is a set of standalone packages published to npm alongside
+`@xyo-network/xl1-sdk`:
 
 | Package | Role |
 |---------|------|
@@ -76,7 +76,7 @@ These two configurations are **independent**. The relationship between them is a
 
 **Do not assume one covers the other.** The wallet may or may not write to a datalake the dApp can see, and vice versa. If the dApp needs payload data to be available for querying, it must write to its own datalake — regardless of what the wallet does.
 
-**There is no public wallet permission for datalake access.** A dApp that needs to read or write the datalake does it directly over HTTP via the factories below — it does not request a permission from the wallet. The wallet does have a typed, internal datalake surface: a `DataLakesClient` (`requestAccess` / `list` / `lakes` / `get` / `insert`) injected as `xyo.dataLakes`, whose `lakes()` hands back `DataLakePageViewer` / `DataLakePageRunner` providers over the wallet's `xyoDataLakes_get` / `xyoDataLakes_insert` methods. Lakes only exist there once the user adds them in the wallet's Data Lakes settings page, which appears only after the **Enable Data Lakes** debug setting is switched on — and the Debug page itself is only reachable in development or debug builds. It is not for dApps, whatever the types suggest: a dApp requests only `xyoWallet_getAccounts` from the wallet (that grant also covers `xyoSigner_address`) and never puts `xyoDataLakes_get` or `xyoDataLakes_insert` in a permission request. See also [Wallet — Permissions](../xl1-patterns/wallet.md#permissions) for the rest of the wallet's permission surface.
+**There is no public wallet permission for datalake access.** A dApp that needs to read or write the datalake does it directly over HTTP via the factories below — it does not request a permission from the wallet. The wallet does have a typed, internal datalake surface: a `DataLakesClient` (`requestAccess` / `list` / `lakes` / `get` / `insert`) injected as `xyo.dataLakes`, whose `lakes()` hands back `DataLakePageViewer` / `DataLakePageRunner` providers over the wallet's `xyoDataLakes_get` / `xyoDataLakes_insert` methods. Lakes exist there only when the user has configured them in the wallet. It is not for dApps, whatever the types suggest: a dApp requests only `xyoWallet_getAccounts` from the wallet (that grant also covers `xyoSigner_address`) and never puts `xyoDataLakes_get` or `xyoDataLakes_insert` in a permission request. See also [Wallet — Permissions](../xl1-patterns/wallet.md#permissions) for the rest of the wallet's permission surface.
 
 ```ts
 import { createRestDataLakeRunner, createRestDataLakeViewer } from '@xyo-network/xl1-sdk'
@@ -199,12 +199,12 @@ are gone — every backing store, RPC endpoint, EVM RPC, and S3 bucket lives und
 ### LMDB (Local)
 - Fast, embedded key-value store
 - Best for single-node deployments and development
-- Standalone package: `@xyo-network/xl1-driver-lmdb`, published from `xl1-protocol`
+- Standalone package: `@xyo-network/xl1-driver-lmdb`
 - Config: a named connection, e.g. `XL1_CONNECTIONS__LOCAL_STORE__TYPE=lmdb` plus `XL1_CONNECTIONS__LOCAL_STORE__ROOT=.store`
 
 ### MongoDB (Distributed)
 - Distributed document store for multi-node deployments
-- Standalone package: `@xyo-network/xl1-driver-mongodb`, published from `xl1-protocol`
+- Standalone package: `@xyo-network/xl1-driver-mongodb`
 - Config: a named connection, e.g. `XL1_CONNECTIONS__CHAIN_MONGO__TYPE=mongo` plus `__CONNECTION_STRING` and `__DATABASE`
 
 ### S3 / object store

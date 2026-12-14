@@ -8,7 +8,7 @@ Event Kit delivers **wakes** (scheduling hints). It does **not** replace chain t
 - [Statement Graph](statement-graph.md) — grant / revocation and D-005 handshake objects claimed on XL1
 - [Node Gateway](../xl1-knowledge/gateway-node.md) — finalized head for grant lag checks
 
-**Maturity:** `@xyo-network/event-kit-*` **2.2.x** is public npm and requires **Node ≥ 26**. D-002 through D-005 are accepted; D-006 (source-aware wakes) is the accepted implementation direction and D-007 (explicit delivery modes) the selected contract, both with qualification gates still open. Local, packed-consumer, and owned-dev-chain evidence does not establish hosted, partner, Sequence, Mainnet, or multi-VM qualification. Teach the architecture; do not claim production multi-host conformance from publication alone. Event Kit is prerelease: older wire objects and incompatible checkpoints are rejected, never converted on read.
+**Maturity:** `@xyo-network/event-kit-*` **2.2.x** is public npm and requires **Node ≥ 26**. D-002 through D-005 are accepted; source-aware wakes and explicit delivery modes are implemented, with qualification gates still open. Local, packed-consumer, and owned-dev-chain evidence does not establish hosted, partner, Sequence, Mainnet, or multi-VM qualification. Teach the architecture; do not claim production multi-host conformance from publication alone. Event Kit is prerelease: older wire objects and incompatible checkpoints are rejected, never converted on read.
 
 **Compatibility:** `@xyo-network/event-kit-statement-graph` 2.2.0 peers Statement Graph `^0.5` (sdk, engine, schemas), which excludes 0.6.x / 0.7.x. Pin `@xyo-network/xl1-statement-graph-*` `~0.5.x` alongside Event Kit until a compatible Event Kit release ships.
 
@@ -34,7 +34,7 @@ Event Kit’s answer: the wake **body** is a strict XYO Payload; auth is a short
 
 Never treat wake delivery ranges as chain progress or as a substitute for finalized fold.
 
-### Sources and delivery modes (D-006, D-007)
+### Sources and delivery modes
 
 | Source `kind` | Pinned identity | Inclusive position |
 |---------------|-----------------|--------------------|
@@ -145,4 +145,4 @@ Best Effort has no `WakeQueue`: hints commit to an `AtomicBestEffortInbox` (`cre
 
 - [Statement Graph](statement-graph.md)
 - [XL1 dApp Kit](../xl1-dapp-kit/SKILL.md) / [Events and wakes](../xl1-dapp-kit/events-and-wakes.md) — how hosts turn admitted wakes into durable application events
-- Upstream: `XYOracleNetwork/event-kit` papers (`EVENT_KIT_WHITE_PAPER.md`, Yellow Paper, D-002 through D-007, `ON_CHAIN_PUBLISHER_ROADMAP.md`, and `RESIDENT_PUBLISHER.md`)
+- Package docs: the READMEs of the published `@xyo-network/event-kit-*` packages on npm

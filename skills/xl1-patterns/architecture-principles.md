@@ -9,7 +9,7 @@
 
 The [dApp Definition of Done](../xl1-testing/dapp-checklist.md#architecture-principles-if-state-matters-to-more-than-one-party) in xl1-testing (Layer 7) checks these principles before dApp work is reported complete.
 
-**Maturity.** Principles 1–7 are owner direction. The elaboration, tables and examples were distilled from the Crypto Cards dApp and are still under review; the [open questions](#open-questions) are unsettled. Where a mechanism below depends on XL1 behavior that is not yet confirmed, the text says so.
+**Maturity.** Principles 1–7 are normative. The elaboration, tables and examples were distilled from an early multi-party XL1 dApp and are still under review; the [open questions](#open-questions) are unsettled. Where a mechanism below depends on XL1 behavior that is not yet confirmed, the text says so.
 
 ## Deployment compatibility
 
@@ -501,7 +501,7 @@ Ask these of any new XL1 dApp design, and answer them in the design doc or compl
 
 ## Lessons from practice
 
-These rules were shaped by the Crypto Cards dApp, which was built to the principles above. Its failures are instructive:
+These rules were shaped by an early multi-party XL1 dApp built to the principles above. Its failures are instructive:
 
 - **Self-declared provenance.** An observation once carried a `publisher` field that the verifier checked against policy while the real signer went unchecked, so anyone able to publish could claim to be the witness. Hence *the signer is the author*.
 - **Canonicalization drift.** A transport that re-serialized nested arrays archived bodies under hashes no transaction committed, and reveals became unresolvable at settlement. Hence *store the committed bytes and read them back*: read-back catches this at write time.

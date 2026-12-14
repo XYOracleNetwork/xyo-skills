@@ -22,7 +22,7 @@ The wallet validates every entry in a batch before it writes anything. A request
 
 ### The rule
 
-> **Never construct a permission request that includes `xyoDataLakes_get` or `xyoDataLakes_insert`.** These methods back the wallet's own datalake feature, whose settings sit behind the wallet's internal `enableDataLakes` debug toggle, and they can change shape or disappear without notice. Requesting them in a dApp produces unpredictable behavior across wallet versions and surprises users who have never configured a wallet datalake.
+> **Never construct a permission request that includes `xyoDataLakes_get` or `xyoDataLakes_insert`.** These methods back the wallet's own datalake feature, which is not part of the supported dApp surface, and they can change shape or disappear without notice. Requesting them in a dApp produces unpredictable behavior across wallet versions and surprises users who have never configured a wallet datalake.
 
 If you find yourself wanting to request `xyoDataLakes_*`, stop. You don't need a wallet permission — you need the public datalake HTTP endpoint. The dApp talks to the datalake directly via `createRestDataLakeViewer` / `createRestDataLakeRunner` from `@xyo-network/xl1-sdk`, with no wallet involved. See [Datalakes — Two Independent Datalake Clients](../xl1-knowledge/datalakes.md#two-independent-datalake-clients) for the full picture and the canonical endpoints.
 

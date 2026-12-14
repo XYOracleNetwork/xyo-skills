@@ -52,8 +52,6 @@ testnet verification to assert program behavior.
   xl1-wallet --help
   ```
 
-  Or run it from a checkout of the `ariestools` repo: `pnpm xy compile @xyo-network/wallet-xl1-cli` then `pnpm xl1-wallet ...`.
-
 ## How the CLI supports unattended runs
 
 - **`ARIES_WALLET_PASSWORD`** — when set and non-empty, every command uses it

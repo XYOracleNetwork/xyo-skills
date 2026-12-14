@@ -12,7 +12,7 @@ re-exported from its root barrel):
 - `@xyo-network/xl1-sdk/providers` — provider implementations and the locator helpers the builders compose (one platform-neutral build; see [Providers](#providers))
 - `@xyo-network/xl1-sdk` — `createRestDataLakeRunner`, `createRestDataLakeViewer`, network constants, the phased transaction functions, and the composed RPC engine helpers
 
-Note: The gateway API server itself is part of the `xyo-chain` runtime repo (not published as a standalone npm package). The packages above cover the client-side provider interfaces needed for dApp development.
+Note: The gateway API server runs from the public `xl1` CLI (`@xyo-network/xl1-cli`, `xl1 start api` — see [Running the Gateway](#running-the-gateway)). The packages above cover the client-side provider interfaces needed for dApp development.
 
 ---
 
@@ -653,15 +653,10 @@ xl1 start api                    # Start API server only
 xl1 start api producer validator # Start multiple actors
 ```
 
-### Via pnpm (from xyo-chain repo)
-```bash
-pnpm run-xl1 start api mempool finalizer   # the actor set the deprecated `xl1 api` booted
-```
-
-The per-actor `run-*` scripts (`run-api`, `run-producer`, …) still call the
-per-actor commands (`xl1 api`, `xl1 producer`, …), which the CLI marks
-deprecated in favour of `xl1 start <actor>`. Use `xl1 start <actors..>` for new
-work.
+The per-actor commands (`xl1 api`, `xl1 producer`, …) are deprecated in
+favour of `xl1 start <actor>`. Use `xl1 start <actors..>` for new work;
+`xl1 start api mempool finalizer` boots the actor set the deprecated `xl1 api`
+booted.
 
 ### Configuration
 

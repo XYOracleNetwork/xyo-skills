@@ -16,10 +16,9 @@ The browser packages above ship as one family with `@xyo-network/xl1-sdk`, all a
 `5.6.1` declares `@xyo-network/xl1-sdk ^5.8` as a peer.
 
 The older `@xyo-network/react-chain-*` family is the previous generation. Most of
-it was folded into `xl1-react-client-sdk`: `react-chain-transaction`,
-`react-chain-stake`, `react-chain-boundwitness`, and `react-chain-blockchain` are
-**not published** at all, and the two that remain (`react-chain-network`,
-`react-chain-blockies`) are **deprecated on npm**, frozen at `4.0.5`.
+it was folded into `xl1-react-client-sdk`; the two packages still on npm
+(`react-chain-network`, `react-chain-blockies`) are **deprecated**, frozen at
+`4.0.5`.
 `react-chain-blockies` points to `@xyo-network/xl1-blockies`;
 `react-chain-network`'s notice names `@xyo-network/react-chain/network`, which is
 not published. Do not add any of them to new work.
@@ -256,10 +255,6 @@ Previous generation — do not use in new work:
 
 | Package | Status |
 |---------|--------|
-| `@xyo-network/react-chain-transaction` | not published |
-| `@xyo-network/react-chain-stake` | not published |
-| `@xyo-network/react-chain-boundwitness` | not published |
-| `@xyo-network/react-chain-blockchain` | not published |
 | `@xyo-network/react-chain-network` | deprecated on npm (4.0.5) |
 | `@xyo-network/react-chain-blockies` | deprecated on npm (4.0.5) — superseded by `@xyo-network/xl1-blockies` |
 
