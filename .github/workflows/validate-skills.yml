@@ -10,6 +10,7 @@ on:
     paths:
       - 'skills/**'
       - 'scripts/*.mjs'
+      - 'scripts/marketplace-sync/**'
       - '.github/workflows/validate-skills.yml'
 
 permissions:
@@ -27,7 +28,9 @@ jobs:
         with:
           node-version-file: package.json
       # Unit tests for the validator's pure helpers (schema literals, GitHub
-      # slugger, code-span masking, layer direction). The shell expands the glob.
+      # slugger, code-span masking, layer direction) and for the Claude
+      # plugin split (skill assignment, link rewriting, directory limits).
+      # The shell expands the glob.
       - run: node --test scripts/*.test.mjs
       # Errors fail the job; upward cross-layer links print as a ::warning table.
       - run: node scripts/validate-skills.mjs skills

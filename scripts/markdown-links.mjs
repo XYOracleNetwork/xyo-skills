@@ -125,24 +125,38 @@ function lineAt(text, index) {
 
 // `](dest)` / `](dest "title")` / `](<dest with spaces>)`. Destinations may hold
 // one level of balanced parentheses, as CommonMark allows.
-const INLINE_LINK_RE = /\]\(\s*(<[^<>\n]*>|[^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?\s*\)/g
+const INLINE_LINK_RE = /\]\(\s*(<[^<>\n]*>|[^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?\s*\)/dg
 // `[label]: dest` reference definitions (footnotes `[^1]:` excluded).
-const REFERENCE_DEF_RE = /^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)/gm
+const REFERENCE_DEF_RE = /^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)/dgm
+
+/**
+ * Link destinations in already-masked Markdown, with their offsets. `start`
+ * and `end` bound the destination itself (inside any `<…>`), so a caller can
+ * splice a new destination into the unmasked source: masking keeps offsets.
+ * Sorted by position. Pass the output of `maskCode`.
+ */
+export function locateLinks(masked) {
+  const links = []
+  for (const re of [INLINE_LINK_RE, REFERENCE_DEF_RE]) {
+    for (const match of masked.matchAll(re)) {
+      const raw = match[1]
+      const isAngled = raw.startsWith('<')
+      const start = match.indices[1][0] + (isAngled ? 1 : 0)
+      const target = isAngled ? raw.slice(1, -1) : raw
+      links.push({ target, start, end: start + target.length, line: lineAt(masked, match.index) })
+    }
+  }
+  return links.sort((a, b) => a.start - b.start)
+}
 
 /**
  * Link destinations in already-masked Markdown, with 1-based line numbers.
  * Pass the output of `maskCode` so links inside code are never reported.
  */
 export function extractLinks(masked) {
-  const links = []
-  for (const re of [INLINE_LINK_RE, REFERENCE_DEF_RE]) {
-    for (const match of masked.matchAll(re)) {
-      const raw = match[1]
-      const target = raw.startsWith('<') ? raw.slice(1, -1) : raw
-      links.push({ target, line: lineAt(masked, match.index) })
-    }
-  }
-  return links.sort((a, b) => a.line - b.line)
+  return locateLinks(masked)
+    .map(({ target, line }) => ({ target, line }))
+    .sort((a, b) => a.line - b.line)
 }
 
 function safeDecode(value) {

@@ -273,10 +273,10 @@ are in the log and in `aggregate-result.json`.
 **Would a broken skill pass?** Mutate the *rendered* copy, never the source:
 
 ```shell
-pnpm sync:claude --out .preview/claude          # clean render
+pnpm sync:claude --out .preview/claude --combined   # clean render
 # delete or invert the rule in .preview/claude/skills/<skill>/<file>.md
 pnpm eval --no-render --runs 1 --skill <group> --case <case>
-pnpm sync:claude --out .preview/claude          # restore
+pnpm sync:claude --out .preview/claude --combined   # restore
 ```
 
 Two rounds were run against the original 23 cases. Single-copy deletions
