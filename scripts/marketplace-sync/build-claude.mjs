@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 import { runRenderer } from './lib.mjs';
 
+// Anthropic's plugin directory reads `icon` from plugin.json for the listing
+// (Claude Code itself ignores it). The listing icon is a square PNG kept
+// outside assets/ so it ships in the Claude tree only.
+const LISTING_ICON = '.claude-plugin/icon.png';
+
 await runRenderer({
   name: 'Claude',
   managedPaths: ['skills', 'assets', 'LICENSE', '.claude-plugin'],
-  copies: [
+  copies: ({ metadata }) => [
     { from: 'skills', to: 'skills', excludeRedirectStubs: true },
     { from: 'assets', to: 'assets' },
     { from: 'LICENSE', to: 'LICENSE' },
+    { from: metadata.listingIcon, to: LISTING_ICON },
   ],
   generate: ({ metadata }) => {
     const pluginEntry = {
@@ -40,6 +46,7 @@ await runRenderer({
         repository: metadata.repository,
         license: metadata.license,
         keywords: metadata.keywords,
+        icon: `./${LISTING_ICON}`,
       },
     };
   },
