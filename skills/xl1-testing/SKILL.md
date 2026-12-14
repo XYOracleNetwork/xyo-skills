@@ -66,6 +66,7 @@ explicitly and deliberately opts into mainnet for a specific run.
 | Test a complete local XL1 dApp backend (classic **or** dapp-kit) | **[Full local XL1 dApp stack](local-dapp-stack.md)** | Classic: `aries-dapp-core`. dapp-kit: `xl1-dapp` / local hosts + [dapp-kit vitest](local-chain-dapp-kit-vitest.md) |
 | Drive an external, funded actor on Sequence **unattended** | **[Unattended Sequence via CLI wallet](sequence-cli-wallet.md)** | `xl1-wallet` CLI, password in the OS keychain |
 | Test **browser-environment code** in headless Chromium | **[Headless browser-mode testing](browser-mode.md)** | vitest browser mode + Playwright provider, MSW-mocked |
+| Verify **cross-SDK protocol/RPC conformance** or **browser/mobile wallet compatibility** (`globalThis.xyo`, iOS `WKWebView`, Android `WebView`) | **[XYO Shared Test Vectors](../xyo-knowledge/vectors.md)** & **[XL1 Shared Test Vectors](../xl1-knowledge/vectors.md)** | Deterministic JSON vectors (`vectors.protocol.xyo.network` / `vectors.protocol.xl1.network`), verified against SHA-256 manifests |
 | Drive the **fully rendered app UI** | The repo's own e2e package (often `packages/e2e`) if it has one; otherwise **[Full-app Playwright e2e](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-toolchain/testing.md#full-app-playwright-e2e)** (xy-toolchain) | Playwright Test against the real UI, run with `pnpm --filter <e2e-package> test` |
 | Drive the **real XL1 Wallet extension** in that e2e — **XYO-internal** | `@xyo-network/wallet-xl1-harness-playwright` + `@xyo-network/wallet-xl1-harness-core` (restricted; `E404` to a logged-out `npm view`). The `walletLocalChainEndpoint` / `walletLocalOnly` options keep the wallet on a [local published chain](local-chain.md#rest-readers-need-a-published-chain) | Playwright Test `walletTest` fixtures (`wallet`, `dappPage`) over the real extension |
 
@@ -109,4 +110,5 @@ wallet extension. This barrel groups the variants:
 
 - [Node Gateway](../xl1-knowledge/gateway-node.md) — `GatewayBuilder`, REST/S3 gateway, and network endpoints used by the in-process approach.
 - [Gateway](../xl1-knowledge/gateway.md) — viewer API, transaction methods, networks, and AttoXL1 units.
+- [Shared Test Vectors (XL1)](../xl1-knowledge/vectors.md) & [Shared Test Vectors (XYO)](../xyo-knowledge/vectors.md) — published cross-SDK protocol, RPC, and browser-wallet (`xl1-browser`) conformance vectors with SHA-256 manifests.
 - [dApp Definition of Done](dapp-checklist.md) — the completion gate that requires verification.

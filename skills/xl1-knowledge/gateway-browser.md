@@ -128,6 +128,7 @@ The XL1 wallet is a Chrome browser extension for interacting with the XYO Layer 
 - Available on the Chrome Web Store
 - Similar UX to MetaMask — extension-based, popup-based signing
 - Uses **PostMessage RPC transport** for communication between the dApp page and the wallet extension
+- **Browser interface conformance vectors:** the page-injected `globalThis.xyo` contract, window events (`xyo:plugin-ready`, `xyo:wallet-authentication-changed`), `PostMessageRpcTransport` framing, signer/co-sign/JWT auth, retained `walletSigning` receipts, and permission/data-lake wire contracts are published in the `xl1-browser` vector group (`https://vectors.protocol.xl1.network/vectors/xl1-browser/manifest.json`) for Chrome, iOS `WKWebView`, and Android `WebView` compatibility verification — see [Shared Test Vectors — `xl1-browser`](vectors.md#xl1-browser-browser-wallet-interface).
 
 A dApp requests one wallet permission — `xyoWallet_getAccounts`, during the connect flow; its grant also covers `xyoSigner_address` — and never includes `xyoDataLakes_get` or `xyoDataLakes_insert` in a permission request: it reaches datalakes directly over HTTP (see [Datalakes — Two Independent Datalake Clients](datalakes.md#two-independent-datalake-clients)). See also [Wallet — Permissions](../xl1-patterns/wallet.md#permissions) for the rest of the permission surface.
 
@@ -271,4 +272,5 @@ Previous generation — do not use in new work:
 - [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md) — the read-without-a-wallet pattern built on the in-page REST gateway
 - [Browser UX](../xl1-patterns/browser-ux.md) — UX patterns built on top of the gateway
 - [Node Gateway](gateway-node.md) — server-side construction
+- [Shared Test Vectors — `xl1-browser`](vectors.md#xl1-browser-browser-wallet-interface) — authoritative `globalThis.xyo`, `PostMessageRpcTransport`, signer/JWT, retained signing, and permissions test vectors for Chrome, iOS, and Android wallets
 - [Identity & Signing](../xyo-knowledge/identity.md) — `Account`, `HDWallet`, mnemonic / seed-phrase construction
