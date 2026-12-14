@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.47](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.46...v1.1.47) (2026-12-14)
+
+
+### Features
+
+* split the Claude plugin for the plugin directory and keep the skills public-only ([894b4fd](https://github.com/XYOracleNetwork/xyo-skills/commit/894b4fd57ae69448bf52d09fbc9749b2e084afdb))
+* split the Claude plugin to fit the plugin directory's limits ([a33877f](https://github.com/XYOracleNetwork/xyo-skills/commit/a33877f946b47e43ada133d62741b76d07ea19f3))
+* split the Claude plugin to fit the plugin directory's limits ([d39c0c8](https://github.com/XYOracleNetwork/xyo-skills/commit/d39c0c87e6d2cbb19d084c17a1769b5378540c90))
+* **sync:** give every split Claude plugin the square listing icon ([be01cab](https://github.com/XYOracleNetwork/xyo-skills/commit/be01cabb6e953df84f1c4d53d8224f3075cd5e04))
+
+
+### Bug Fixes
+
+* keep credentials with the user, add a square icon, drop SVG style elements ([2fdc941](https://github.com/XYOracleNetwork/xyo-skills/commit/2fdc94128760cff636032a244404e9d9bce104f1))
+* **sync:** add a Claude listing icon and drop SVG style elements ([d8a2a24](https://github.com/XYOracleNetwork/xyo-skills/commit/d8a2a241b6aebf23711168dec8a7814c09168481))
+
 ## [1.1.46](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.45...v1.1.46) (2026-12-14)
 
 
