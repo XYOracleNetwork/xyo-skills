@@ -33,34 +33,6 @@ jobs:
           jq -e '.name and .version' /tmp/render/claude/.claude-plugin/plugin.json > /dev/null
           echo "✓ Claude manifests valid"
 
-      - name: Validate Claude listing icon
-        run: |
-          set -euo pipefail
-          # Anthropic's plugin directory reads `icon` from plugin.json for the
-          # listing. Pin a square PNG of 512-2048 px under 2 MB inside the tree.
-          root=/tmp/render/claude
-          icon="$(jq -r '.icon // empty' "$root/.claude-plugin/plugin.json")"
-          case "$icon" in
-            ./*) ;;
-            *) echo "✗ Claude plugin.json icon must be a ./ path inside the plugin (got '$icon')"; exit 1 ;;
-          esac
-          case "$icon" in
-            *..*) echo "✗ Claude plugin.json icon must not leave the plugin (got '$icon')"; exit 1 ;;
-          esac
-          node --input-type=module -e '
-            import fs from "node:fs"
-            const file = process.argv[1]
-            const buf = fs.readFileSync(file)
-            const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-            const fail = (message) => { console.error(`✗ ${file}: ${message}`); process.exit(1) }
-            if (!buf.subarray(0, 8).equals(signature)) fail("not a PNG")
-            const width = buf.readUInt32BE(16)
-            const height = buf.readUInt32BE(20)
-            if (width !== height || width < 512 || width > 2048) fail(`${width}x${height}; must be square, 512-2048 px`)
-            if (buf.length >= 2 * 1024 * 1024) fail(`${buf.length} bytes; must be under 2 MB`)
-            console.log(`✓ Claude listing icon ${width}x${height}, ${buf.length} bytes`)
-          ' "$root/$icon"
-
       - name: Validate Codex marketplace manifest
         run: |
           set -euo pipefail

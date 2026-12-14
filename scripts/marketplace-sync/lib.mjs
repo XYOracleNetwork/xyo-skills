@@ -103,8 +103,7 @@ export async function runRenderer({ name, managedPaths, copies, generate }) {
     const metadata = await loadMetadata(source, args.version);
 
     await resetManaged(out, managedPaths);
-    const copyList = typeof copies === 'function' ? copies({ metadata }) : copies;
-    const skipped = await copyStaticTree(source, out, copyList);
+    const skipped = await copyStaticTree(source, out, copies);
 
     const files = generate({ metadata });
     for (const [relPath, obj] of Object.entries(files)) {
