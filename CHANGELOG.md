@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.48](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.47...v1.1.48) (2026-12-14)
+
+
+### Bug Fixes
+
+* link the Statement Graph pattern to the xyo-sub-protocol skill ([12eec98](https://github.com/XYOracleNetwork/xyo-skills/commit/12eec98e45fae721b9816f6cce5ceb1e7c52adc0))
+
 ## [1.1.47](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.46...v1.1.47) (2026-12-14)
 
 
