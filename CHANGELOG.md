@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.46](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.45...v1.1.46) (2026-12-14)
+
+
+### Features
+
+* add the xyo-sub-protocol skill ([979874f](https://github.com/XYOracleNetwork/xyo-skills/commit/979874fb8a5937ee3a444ad4d7e7ebee359bca64))
+* document shared XYO and XL1 protocol test vectors ([b01ed91](https://github.com/XYOracleNetwork/xyo-skills/commit/b01ed91983213b369b1f9610190c5376c1ab3c0c))
+
 ## [1.1.45](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.44...v1.1.45) (2026-11-25)
 
 
