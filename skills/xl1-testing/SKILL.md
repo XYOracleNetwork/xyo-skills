@@ -49,9 +49,10 @@ explicitly and deliberately opts into mainnet for a specific run.
 - Default every verification/test to `sequence` or `local`. Never make routine or
   automated runs hit `xl1-mainnet` / real XL1.
 - Seeds and wallet passwords are secrets — never commit, log, or echo them.
-- The unattended CLI-wallet flow stores a password in the OS keychain and
-  auto-unlocks; that is a **hot wallet** and is acceptable only for valueless test
-  tokens. See its doc for the full guardrails.
+- The unattended CLI-wallet flow runs a wallet the user unlocks for the run (an
+  unlock session, or a password they put in the run's environment); the agent never
+  reads, creates, or stores the password. That is a **hot wallet** and is
+  acceptable only for valueless test tokens. See its doc for the full guardrails.
 
 ## Choose an approach
 
@@ -62,7 +63,7 @@ explicitly and deliberately opts into mainnet for a specific run.
 | Same, but let **vitest own the chain** (public packages) — default for new dapp-kit / public consumers | **[Local chain via dApp Kit Vitest](local-chain-dapp-kit-vitest.md)** | `@xyo-network/dapp-kit-vitest-config` `local-xl1` (or its public `api-local` project for existing `spec/api-local` specs) + in-process signer |
 | Test a local XL1 chain and an independently hosted **Aries data/object lake** together, without yet running a real reducer | **[Local chain + Aries data-lake fixture](local-chain-datalake.md)** | Direct `xl1` CLI + `aries dapp` CLI with the noop actor |
 | Test a complete local XL1 dApp backend (classic **or** dapp-kit) | **[Full local XL1 dApp stack](local-dapp-stack.md)** | Classic: `aries-dapp-core`. dapp-kit: `xl1-dapp` / local hosts + [dapp-kit vitest](local-chain-dapp-kit-vitest.md) |
-| Drive an external, funded actor on Sequence **unattended** | **[Unattended Sequence via CLI wallet](sequence-cli-wallet.md)** | `xl1-wallet` CLI, password in the OS keychain |
+| Drive an external, funded actor on Sequence **unattended** | **[Unattended Sequence via CLI wallet](sequence-cli-wallet.md)** | `xl1-wallet` CLI, unlocked by the user for the run |
 | Test **browser-environment code** in headless Chromium | **[Headless browser-mode testing](browser-mode.md)** | vitest browser mode + Playwright provider, MSW-mocked |
 | Verify **cross-SDK protocol/RPC conformance** or **browser/mobile wallet compatibility** (`globalThis.xyo`, iOS `WKWebView`, Android `WebView`) | **[XYO Shared Test Vectors](../xyo-knowledge/vectors.md)** & **[XL1 Shared Test Vectors](../xl1-knowledge/vectors.md)** | Deterministic JSON vectors (`vectors.protocol.xyo.network` / `vectors.protocol.xl1.network`), verified against SHA-256 manifests |
 | Drive the **fully rendered app UI** | The repo's own e2e package (often `packages/e2e`) if it has one; otherwise **[Full-app Playwright e2e](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-toolchain/testing.md#full-app-playwright-e2e)** (xy-toolchain) | Playwright Test against the real UI, run with `pnpm --filter <e2e-package> test` |
