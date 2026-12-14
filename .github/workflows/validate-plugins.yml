@@ -81,6 +81,26 @@ jobs:
           done
           echo "✓ No eval artifacts in either rendered tree"
 
+      - name: Assert content the Claude directory refuses stays out
+        run: |
+          set -euo pipefail
+          # Anthropic's plugin directory refuses SVG files with a <style>
+          # element, and flags skills that read or store a credential from the
+          # user's machine (the wallet password is the user's to supply).
+          status=0
+          for tree in /tmp/render/claude /tmp/render/codex; do
+            if grep -rIl --include='*.svg' '<style' "$tree"; then
+              echo "✗ $tree has an SVG with a <style> element - set fills as attributes"
+              status=1
+            fi
+            if grep -rInE '(find|add|delete)-generic-password' "$tree"; then
+              echo "✗ $tree has a skill that reads or stores an OS-keychain password"
+              status=1
+            fi
+          done
+          if [ "$status" -ne 0 ]; then exit 1; fi
+          echo "✓ No <style> SVGs or keychain password access in either rendered tree"
+
       - name: Validate rendered tree shape
         run: |
           set -euo pipefail
