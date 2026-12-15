@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.50](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.49...v1.1.50) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep remote instructions out of the Claude plugins ([e41311e](https://github.com/XYOracleNetwork/xyo-skills/commit/e41311e399b9d46e2fc2ce97f7889955d1c0eb47))
+* keep remote instructions out of the Claude plugins ([#164](https://github.com/XYOracleNetwork/xyo-skills/issues/164)) ([eedd398](https://github.com/XYOracleNetwork/xyo-skills/commit/eedd39850b978d203bf7faf965e5987643d2cebe))
+
 ## [1.1.49](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.48...v1.1.49) (2026-12-15)
 
 
