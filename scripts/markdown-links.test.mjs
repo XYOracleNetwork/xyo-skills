@@ -116,6 +116,15 @@ test('locateLinks gives destination offsets that splice into the unmasked source
   assert.deepEqual(links.map((l) => l.target), ['a.md', 'b c.md', 'd.md'])
   for (const link of links) assert.equal(source.slice(link.start, link.end), link.target)
   assert.deepEqual(links.map((l) => l.line), [1, 1, 2])
+  assert.deepEqual(links.map((l) => source.slice(l.textStart, l.textEnd)), ['a', 'b', ''])
+  assert.deepEqual(links.map((l) => source.slice(l.textStart - 1, l.linkEnd)).slice(0, 2), ['[a](a.md "t")', '[b](<b c.md>)'])
+  assert.equal(links[2].linkEnd, -1)
+})
+
+test('locateLinks finds the start of link text that holds brackets or code', () => {
+  const source = 'x [y] [a [b] `]` c](d.md)'
+  const [link] = locateLinks(maskCode(source))
+  assert.equal(source.slice(link.textStart, link.textEnd), 'a [b] `]` c')
 })
 
 test('parseLinkTarget classifies and decodes destinations', () => {

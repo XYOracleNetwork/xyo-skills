@@ -129,11 +129,23 @@ const INLINE_LINK_RE = /\]\(\s*(<[^<>\n]*>|[^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*
 // `[label]: dest` reference definitions (footnotes `[^1]:` excluded).
 const REFERENCE_DEF_RE = /^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)/dgm
 
+/** Index of the `[` that opens the link text closed by the `]` at `close`, or -1. */
+function linkTextStart(masked, close) {
+  let depth = 0
+  for (let i = close; i >= 0; i--) {
+    if (masked[i] === ']') depth++
+    else if (masked[i] === '[' && --depth === 0) return i
+  }
+  return -1
+}
+
 /**
  * Link destinations in already-masked Markdown, with their offsets. `start`
  * and `end` bound the destination itself (inside any `<…>`), so a caller can
  * splice a new destination into the unmasked source: masking keeps offsets.
- * Sorted by position. Pass the output of `maskCode`.
+ * For an inline link, `textStart` / `textEnd` bound the link text between its
+ * brackets and `linkEnd` is the offset after the closing `)`; all three are -1
+ * for a reference definition. Sorted by position. Pass the output of `maskCode`.
  */
 export function locateLinks(masked) {
   const links = []
@@ -143,7 +155,11 @@ export function locateLinks(masked) {
       const isAngled = raw.startsWith('<')
       const start = match.indices[1][0] + (isAngled ? 1 : 0)
       const target = isAngled ? raw.slice(1, -1) : raw
-      links.push({ target, start, end: start + target.length, line: lineAt(masked, match.index) })
+      const open = re === INLINE_LINK_RE ? linkTextStart(masked, match.index) : -1
+      const inline = open === -1
+        ? { textStart: -1, textEnd: -1, linkEnd: -1 }
+        : { textStart: open + 1, textEnd: match.index, linkEnd: match.index + match[0].length }
+      links.push({ target, start, end: start + target.length, ...inline, line: lineAt(masked, match.index) })
     }
   }
   return links.sort((a, b) => a.start - b.start)

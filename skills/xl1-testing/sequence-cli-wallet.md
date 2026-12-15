@@ -62,12 +62,9 @@ testnet verification to assert program behavior.
 ## Prerequisites
 
 - Node.js `>=26` (the `engines` floor declared by `@xyo-network/wallet-xl1-cli`).
-- The `xl1-wallet` CLI. Install globally:
-
-  ```sh
-  npm install -g @xyo-network/wallet-xl1-cli
-  xl1-wallet --help
-  ```
+- The `xl1-wallet` CLI, the command of the `@xyo-network/wallet-xl1-cli` npm
+  package. Check for it with `xl1-wallet --help`. If it is missing, ask the user
+  to install the package globally; do not install it for them.
 
 - A place the user keeps the test wallet's password: their password manager, or
   their CI system's secret store for CI runs.
