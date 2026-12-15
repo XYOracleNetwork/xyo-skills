@@ -10,11 +10,15 @@
 // --combined: the earlier single-plugin tree (every skill under one root
 // plugin, relative links intact). For local development and the eval runner,
 // which need one plugin holding the whole stack.
+//
+// --sunset: the last version of the original directory listing, a notice that
+// names the plugins replacing it. See sunset.mjs.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { addReferenceNote, assignSkills, CLAUDE_PLUGINS, mergeReferences, replaceSkillLinks } from './claude-plugins.mjs';
 import { copyStaticTree, listRedirectStubs, resetManaged, runRenderer, writeJson } from './lib.mjs';
+import { sunsetFiles } from './sunset.mjs';
 
 const MARKETPLACE_REPO = 'XYOracleNetwork/xyo-claude-plugin';
 const CODEX_MARKETPLACE_REPO = 'XYOracleNetwork/xyo-codex-plugin';
@@ -27,9 +31,10 @@ const ICON_PATH = '.claude-plugin/icon.png';
 // organization that is not Verified, and it reads only the plugin folder.
 // Claude Code resolves the entry's `dependencies` when installing from this
 // marketplace, so `/plugin install <name>@xyo-skills` still pulls them in.
-function marketplaceEntry(metadata, { name, description, keywords, source, dependencies = [] }) {
+function marketplaceEntry(metadata, { name, displayName, description, keywords, source, dependencies = [] }) {
   return {
     name,
+    displayName,
     description,
     version: metadata.version,
     author: { name: metadata.author.name },
@@ -53,9 +58,10 @@ function marketplaceManifest(metadata, plugins) {
   };
 }
 
-function pluginManifest(metadata, { name, description, keywords, icon = false }) {
+function pluginManifest(metadata, { name, displayName, description, keywords, icon = false }) {
   return {
     name,
+    displayName,
     version: metadata.version,
     description,
     author: metadata.author,
@@ -76,10 +82,11 @@ async function renderCombined({ source, out, metadata }) {
   ]);
   const files = {
     '.claude-plugin/marketplace.json': marketplaceManifest(metadata, [
-      marketplaceEntry(metadata, { name: metadata.name, description: metadata.description, keywords: metadata.keywords, source: './' }),
+      marketplaceEntry(metadata, { name: metadata.name, displayName: metadata.displayName, description: metadata.description, keywords: metadata.keywords, source: './' }),
     ]),
     '.claude-plugin/plugin.json': pluginManifest(metadata, {
       name: metadata.name,
+      displayName: metadata.displayName,
       description: metadata.description,
       keywords: metadata.keywords,
     }),
@@ -121,7 +128,7 @@ async function listSkillMarkdown(skillDir) {
 }
 
 function pluginReadme(metadata, plugin, describe) {
-  const lines = [`# ${plugin.name}`, '', plugin.description, ''];
+  const lines = [`# ${plugin.displayName}`, '', plugin.description, ''];
   if (plugin.bundle) {
     lines.push(
       'This plugin ships no skills of its own. Installing it from this marketplace installs every plugin in the XYO skill set:',
@@ -177,7 +184,7 @@ function rootReadme(metadata, plugins) {
     '',
     '| Plugin | Skills | Covers |',
     '|---|---|---|',
-    ...plugins.map((plugin) => `| [\`${plugin.name}\`](plugins/${plugin.name}) | ${plugin.skills.map((skill) => `\`${skill}\``).join(', ')} | ${plugin.description} |`),
+    ...plugins.map((plugin) => `| [${plugin.displayName}](plugins/${plugin.name}) (\`${plugin.name}\`) | ${plugin.skills.map((skill) => `\`${skill}\``).join(', ')} | ${plugin.description} |`),
     '',
     '## Install',
     '',
@@ -222,7 +229,7 @@ async function renderSplit({ source, out, metadata }) {
   const icon = metadata.squareIcon ? path.join(source, metadata.squareIcon) : null;
 
   const plugins = CLAUDE_PLUGINS.map((plugin) => (plugin.bundle
-    ? { ...plugin, description: metadata.description, keywords: metadata.keywords }
+    ? { ...plugin, displayName: metadata.displayName, description: metadata.description, keywords: metadata.keywords }
     : plugin));
   const describe = (name) => plugins.find((plugin) => plugin.name === name).description;
 
@@ -263,8 +270,26 @@ async function renderSplit({ source, out, metadata }) {
   return { manifests, skipped: stubs.map((name) => `skills/${name}`) };
 }
 
+async function renderSunset({ source, out, metadata }) {
+  await resetManaged(out, MANAGED_PATHS);
+  await copyStaticTree(source, out, [{ from: 'LICENSE', to: 'LICENSE' }]);
+  for (const [relPath, content] of Object.entries(sunsetFiles({ metadata, plugins: CLAUDE_PLUGINS, marketplaceRepo: MARKETPLACE_REPO }))) {
+    await fs.mkdir(path.dirname(path.join(out, relPath)), { recursive: true });
+    await fs.writeFile(path.join(out, relPath), content);
+  }
+  return { manifests: ['.claude-plugin/plugin.json'], skipped: [] };
+}
+
 await runRenderer({
   name: 'Claude',
-  flags: [{ flag: '--combined', help: 'Render one plugin holding every skill (local development, evals).' }],
-  render: (ctx) => (ctx.args.flags.combined ? renderCombined(ctx) : renderSplit(ctx)),
+  flags: [
+    { flag: '--combined', help: 'Render one plugin holding every skill (local development, evals).' },
+    { flag: '--sunset', help: 'Render the last version of the original directory listing.' },
+  ],
+  render: (ctx) => {
+    const { combined, sunset } = ctx.args.flags;
+    if (combined && sunset) throw new Error('--combined and --sunset cannot be used together');
+    if (sunset) return renderSunset(ctx);
+    return combined ? renderCombined(ctx) : renderSplit(ctx);
+  },
 });

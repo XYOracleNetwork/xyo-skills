@@ -25,6 +25,10 @@ jobs:
       - name: Render combined Claude tree
         run: node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude-combined --combined
 
+      # The last version of the original directory listing (see sunset.mjs).
+      - name: Render Claude sunset plugin
+        run: node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude-sunset --sunset
+
       - name: Render Codex marketplace tree
         run: node scripts/marketplace-sync/build-codex.mjs --out /tmp/render/codex
 
@@ -52,10 +56,17 @@ jobs:
             done
           done
           jq -e '.name and .version' /tmp/render/claude-combined/.claude-plugin/plugin.json > /dev/null
+          # Without a display name, Claude shows titles such as "Xl1 Patterns".
+          for manifest in "$root"/plugins/*/.claude-plugin/plugin.json; do
+            jq -e '.displayName' "$manifest" > /dev/null || { echo "✗ $manifest has no displayName"; exit 1; }
+          done
           echo "✓ Claude manifests valid"
 
       - name: Check Claude plugins against the plugin directory's limits
-        run: node scripts/marketplace-sync/check-claude-directory.mjs /tmp/render/claude
+        run: |
+          set -euo pipefail
+          node scripts/marketplace-sync/check-claude-directory.mjs /tmp/render/claude
+          node scripts/marketplace-sync/check-claude-directory.mjs --folder /tmp/render/claude-sunset
 
       - name: Validate Codex marketplace manifest
         run: |

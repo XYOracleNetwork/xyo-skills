@@ -5,11 +5,14 @@
 // claude-plugins.mjs must pass; the others are reported for information.
 //
 // Usage: node scripts/marketplace-sync/check-claude-directory.mjs <rendered-claude-root>
+//        node scripts/marketplace-sync/check-claude-directory.mjs --folder <plugin-folder>
+//
+// --folder checks one plugin folder, such as the `--sunset` render.
 //
 // The limits mirror the directory's refusal messages: text and image files
 // only (plus the usual repository files), at most 500 KiB of non-image files
 // together, each non-image file under 256 KiB, at most 512 files, and a
-// README of at least 40 words plus a LICENSE in each plugin folder. Three of
+// README of at least 40 words plus a LICENSE in each plugin folder. Four of
 // its policy findings are checked too:
 // - a plugin.json that declares `dependencies`;
 // - text that reads a secret-named variable (an environment variable, or a
@@ -18,7 +21,10 @@
 // - a skill that sends Claude to a URL for instructions, which the directory's
 //   policy bans. This is a heuristic: it finds links to files in a hosted
 //   repository, to skill packs and to agent instruction files, and wording such
-//   as "fetch the URL". Passing it does not prove the directory will agree.
+//   as "fetch the URL". Passing it does not prove the directory will agree;
+// - text that names an image or font file, or an image type such as a PNG's
+//   MIME type, in a plugin that ships an icon. The directory lets a new plugin
+//   ship only its icon, and refuses even that when its text names an image.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { argv, exit } from 'node:process'
@@ -122,6 +128,13 @@ export function findRemoteInstructions(text) {
   return found
 }
 
+const IMAGE_REFERENCE_RE = /\b(?:image\/[a-z][a-z0-9.+-]*|font\/[a-z][a-z0-9.+-]*)|[\w-]+\.(?:png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)\b/gi
+
+/** Lines of `text` that name an image or font file or type, as `{ line, match }`. */
+export function findImageReferences(text) {
+  return text.split('\n').flatMap((line, index) => [...line.matchAll(IMAGE_REFERENCE_RE)].map(([match]) => ({ line: index + 1, match })))
+}
+
 /**
  * Checks one plugin folder. `entries` are `{ rel, bytes, isSymlink?, text? }`
  * with POSIX paths relative to the folder, and `text` set for text files;
@@ -130,6 +143,7 @@ export function findRemoteInstructions(text) {
  */
 export function checkPluginFolder({ entries, readme, manifest = null }) {
   const errors = []
+  const shipsImage = entries.some((entry) => isImage(entry.rel))
   let textBytes = 0
   for (const entry of entries) {
     if (entry.isSymlink) {
@@ -142,6 +156,12 @@ export function checkPluginFolder({ entries, readme, manifest = null }) {
     if (entry.bytes >= LIMITS.fileBytes) errors.push(`${entry.rel}: ${entry.bytes} bytes; non-image files must stay under ${LIMITS.fileBytes}`)
     for (const { line, name } of findSecretReads(entry.text ?? '')) {
       errors.push(`${entry.rel}:${line}: reads \`${name}\`, which the directory treats as a credential from the user's machine; take the value as a parameter, or show a placeholder such as YOUR_API_KEY`)
+    }
+    // The manifest has to name the icon, so it is exempt.
+    if (shipsImage && entry.rel !== '.claude-plugin/plugin.json') {
+      for (const { line, match } of findImageReferences(entry.text ?? '')) {
+        errors.push(`${entry.rel}:${line}: names an image or font (\`${match}\`), which the directory refuses in a plugin that ships an icon; reword it`)
+      }
     }
     // README.md and the manifest are for people and the listing, not for Claude.
     if (entry.rel.startsWith('skills/')) {
@@ -169,6 +189,8 @@ async function collect(dir) {
   const entries = []
   async function walk(current) {
     for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+      // A clone's own metadata is not part of the plugin.
+      if (current === dir && entry.name === '.git') continue
       const full = path.join(current, entry.name)
       const rel = path.relative(dir, full).split(path.sep).join('/')
       if (entry.isSymbolicLink()) {
@@ -187,14 +209,17 @@ async function collect(dir) {
 }
 
 async function main() {
-  const root = argv[2]
+  const single = argv[2] === '--folder'
+  const root = single ? argv[3] : argv[2]
   if (!root) {
-    console.error('usage: node scripts/marketplace-sync/check-claude-directory.mjs <rendered-claude-root>')
+    console.error('usage: node scripts/marketplace-sync/check-claude-directory.mjs <rendered-claude-root> | --folder <plugin-folder>')
     exit(2)
   }
+  const targets = single
+    ? [{ name: path.basename(path.resolve(root)), directory: true, dir: root }]
+    : CLAUDE_PLUGINS.map((plugin) => ({ ...plugin, dir: path.join(root, 'plugins', plugin.name) }))
   let failed = false
-  for (const plugin of CLAUDE_PLUGINS) {
-    const dir = path.join(root, 'plugins', plugin.name)
+  for (const { dir, ...plugin } of targets) {
     const entries = await collect(dir)
     const readme = await fs.readFile(path.join(dir, 'README.md'), 'utf8').catch(() => null)
     const manifest = JSON.parse(await fs.readFile(path.join(dir, '.claude-plugin/plugin.json'), 'utf8'))
@@ -212,7 +237,7 @@ async function main() {
     for (const error of errors) console.error(`::error::${plugin.name}: ${error}`)
   }
   if (failed) {
-    console.error('\nA plugin marked `directory: true` in claude-plugins.mjs would be refused by the Claude plugin directory.')
+    console.error('\nThe Claude plugin directory would refuse a plugin that is submitted to it.')
     exit(1)
   }
 }
