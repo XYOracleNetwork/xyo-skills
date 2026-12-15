@@ -4,8 +4,8 @@
 // Default (split): one plugin folder per entry in claude-plugins.mjs under
 // plugins/<name>/, each with its own .claude-plugin/plugin.json, README.md,
 // LICENSE and skills/, and a root .claude-plugin/marketplace.json listing
-// them all. Links that cross into another plugin are rewritten to the public
-// source repo at the release tag. This is what the mirror repo ships.
+// them all. Links to skills in another plugin become plain references such as
+// `xl1-knowledge/gateway.md`, never URLs. This is what the mirror repo ships.
 //
 // --combined: the earlier single-plugin tree (every skill under one root
 // plugin, relative links intact). For local development and the eval runner,
@@ -13,7 +13,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { addSiblingNote, assignSkills, CLAUDE_PLUGINS, rewriteCrossPluginLinks } from './claude-plugins.mjs';
+import { addReferenceNote, assignSkills, CLAUDE_PLUGINS, mergeReferences, replaceSkillLinks } from './claude-plugins.mjs';
 import { copyStaticTree, listRedirectStubs, resetManaged, runRenderer, writeJson } from './lib.mjs';
 
 const MARKETPLACE_REPO = 'XYOracleNetwork/xyo-claude-plugin';
@@ -133,7 +133,7 @@ function pluginReadme(metadata, plugin, describe) {
     lines.push('## Skills', '', ...plugin.skills.map((skill) => `- \`${skill}\``), '');
     if (plugin.dependencies.length > 0) {
       lines.push(
-        `Its skills link to skills in ${plugin.dependencies.map((dep) => `\`${dep}\``).join(' and ')}, so installing this plugin from this marketplace installs ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} too. Its links into ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} point at the source repo on GitHub, so they still work when this plugin is installed on its own.`,
+        `Its skills refer to skills in ${plugin.dependencies.map((dep) => `\`${dep}\``).join(' and ')}, so installing this plugin from this marketplace installs ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} too. Installed on its own it still works, and its skills say which plugin ships a skill that is missing.`,
         '',
       );
     }
@@ -173,7 +173,7 @@ function rootReadme(metadata, plugins) {
     '',
     '## Plugins',
     '',
-    `\`${metadata.name}\` installs the whole set. Each plugin below can also be installed on its own; installing one also installs the plugins its skills link to.`,
+    `\`${metadata.name}\` installs the whole set. Each plugin below can also be installed on its own; installing one also installs the plugins its skills refer to.`,
     '',
     '| Plugin | Skills | Covers |',
     '|---|---|---|',
@@ -218,7 +218,7 @@ async function renderSplit({ source, out, metadata }) {
   const stubs = await listRedirectStubs(skillsDir);
   const skills = (await listSkills(skillsDir)).filter((name) => !stubs.includes(name));
   const pluginOf = assignSkills(CLAUDE_PLUGINS, skills);
-  const sourceUrl = `${metadata.repository}/blob/v${metadata.version}/skills`;
+  const sourceSlug = metadata.repository.replace(/^https:\/\/github\.com\//, '');
   const icon = metadata.squareIcon ? path.join(source, metadata.squareIcon) : null;
 
   const plugins = CLAUDE_PLUGINS.map((plugin) => (plugin.bundle
@@ -237,18 +237,18 @@ async function renderSplit({ source, out, metadata }) {
     if (icon) await copyStaticTree(source, out, [{ from: metadata.squareIcon, to: path.join(dir, ICON_PATH) }]);
 
     for (const skill of plugin.skills) {
-      const siblings = new Set();
+      const references = [];
       const skillOut = path.join(out, dir, 'skills', skill);
       for (const file of await listSkillMarkdown(skillOut)) {
         const fileRel = path.relative(path.join(out, dir, 'skills'), file).split(path.sep).join('/');
         const original = await fs.readFile(file, 'utf8');
-        const { content, targets } = rewriteCrossPluginLinks({ content: original, fileRel, pluginOf, sourceUrl });
-        for (const target of targets) siblings.add(target);
-        if (content !== original) await fs.writeFile(file, content);
+        const replaced = replaceSkillLinks({ content: original, fileRel, pluginOf, sourceSlug });
+        references.push(replaced.references);
+        if (replaced.content !== original) await fs.writeFile(file, replaced.content);
       }
       const router = path.join(skillOut, 'SKILL.md');
       const routerContent = await fs.readFile(router, 'utf8');
-      await fs.writeFile(router, addSiblingNote({ content: routerContent, repoUrl: metadata.repository, siblings: [...siblings].sort() }));
+      await fs.writeFile(router, addReferenceNote({ content: routerContent, references: mergeReferences(references) }));
     }
 
     await writeJson(path.join(out, dir, '.claude-plugin/plugin.json'), pluginManifest(metadata, { ...plugin, icon: Boolean(icon) }));
