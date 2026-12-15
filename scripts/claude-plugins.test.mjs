@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { addSiblingNote, assignSkills, CLAUDE_PLUGINS, rewriteCrossPluginLinks } from './marketplace-sync/claude-plugins.mjs'
-import { checkPluginFolder, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
+import { addReferenceNote, assignSkills, CLAUDE_PLUGINS, mergeReferences, replaceSkillLinks } from './marketplace-sync/claude-plugins.mjs'
+import { checkPluginFolder, findRemoteInstructions, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
 import { isRedirectStub, parseMetadata } from './skill-layers.mjs'
 
 const SKILLS_DIR = fileURLToPath(new URL('../skills', import.meta.url))
-const SOURCE_URL = 'https://github.com/o/r/blob/v1.0.0/skills'
+const SOURCE_SLUG = 'o/r'
 
 const pluginOf = new Map([
   ['a-skill', 'plugin-a'],
@@ -45,51 +45,85 @@ test('assignSkills rejects a skill left out, a skill in two plugins, and an unkn
   assert.throws(() => assignSkills(plugins, []), /do not exist: x/)
 })
 
-test('rewriteCrossPluginLinks rewrites only links into another plugin, keeping anchors', () => {
-  const content = [
+function replace(content, fileRel = 'a-skill/SKILL.md') {
+  return replaceSkillLinks({ content, fileRel, pluginOf, sourceSlug: SOURCE_SLUG })
+}
+
+test('replaceSkillLinks replaces only links into another plugin, keeping files and anchors', () => {
+  const { content, references } = replace([
     'See [same skill](other.md), [same plugin](../a-other/SKILL.md#intro),',
     '[cross](../b-skill/doc.md#a-heading) and [cross dir](../b-skill/).',
     '[external](https://example.com/b-skill/doc.md) and [anchor only](#local).',
-  ].join('\n')
-  const { content: out, targets } = rewriteCrossPluginLinks({ content, fileRel: 'a-skill/SKILL.md', pluginOf, sourceUrl: SOURCE_URL })
-  assert.equal(out, [
+  ].join('\n'))
+  assert.equal(content, [
     'See [same skill](other.md), [same plugin](../a-other/SKILL.md#intro),',
-    `[cross](${SOURCE_URL}/b-skill/doc.md#a-heading) and [cross dir](${SOURCE_URL}/b-skill/).`,
+    'cross (`b-skill/doc.md#a-heading`) and cross dir (`b-skill`).',
     '[external](https://example.com/b-skill/doc.md) and [anchor only](#local).',
   ].join('\n'))
-  assert.deepEqual(targets, ['plugin-b'])
+  assert.deepEqual([...references], [['plugin-b', ['b-skill']]])
 })
 
-test('rewriteCrossPluginLinks leaves code alone and handles nested files, angle brackets and reference definitions', () => {
+test('replaceSkillLinks does not repeat a name the link text already gives', () => {
+  const cases = [
+    ['[b-skill](../b-skill/SKILL.md)', '`b-skill`'],
+    ['[`b-skill`](../b-skill/SKILL.md)', '`b-skill`'],
+    ['[the b-skill router](../b-skill/SKILL.md)', 'the b-skill router'],
+    ['[Intro](../b-skill/SKILL.md#intro)', 'Intro (`b-skill/SKILL.md#intro`)'],
+    ['[b-skill/doc.md](../b-skill/doc.md#x)', '`b-skill/doc.md#x`'],
+    ['[b-skill/doc.md § X](../b-skill/doc.md#x)', 'X (`b-skill/doc.md#x`)'],
+    ['**[`code` [nested]](../b-skill/doc.md)**', '**`code` [nested] (`b-skill/doc.md`)**'],
+  ]
+  for (const [source, expected] of cases) assert.equal(replace(source).content, expected, source)
+})
+
+test('replaceSkillLinks replaces GitHub links to this repo and to a companion pack', () => {
+  const companion = 'https://github.com/ariestools/ariestools-skills'
+  const { content, references } = replace([
+    `[pack](${companion}), [Testing](${companion}/blob/main/skills/xy-toolchain/testing.md#e2e),`,
+    '[B](https://github.com/o/r/blob/main/skills/b-skill/doc.md) and [other](https://github.com/o/other/blob/main/skills/b-skill/doc.md)',
+  ].join('\n'))
+  assert.equal(content, [
+    'pack, Testing (`xy-toolchain/testing.md#e2e`),',
+    'B (`b-skill/doc.md`) and [other](https://github.com/o/other/blob/main/skills/b-skill/doc.md)',
+  ].join('\n'))
+  assert.deepEqual([...references], [['ariestools-skills', ['xy-toolchain']], ['plugin-b', ['b-skill']]])
+})
+
+test('replaceSkillLinks leaves code alone, handles nested files, and rejects reference definitions', () => {
   const content = [
     '`[code](../../b-skill/x.md)` and',
     '```md',
     '[fenced](../../b-skill/x.md)',
     '```',
-    '[angled](<../../b-skill/a b.md>) [ref]',
-    '',
-    '[ref]: ../../b-skill/y.md',
+    '[angled](<../../b-skill/a b.md> "title")',
   ].join('\n')
-  const { content: out } = rewriteCrossPluginLinks({ content, fileRel: 'a-skill/sub/doc.md', pluginOf, sourceUrl: SOURCE_URL })
-  assert.equal(out, [
+  assert.equal(replace(content, 'a-skill/sub/doc.md').content, [
     '`[code](../../b-skill/x.md)` and',
     '```md',
     '[fenced](../../b-skill/x.md)',
     '```',
-    `[angled](<${SOURCE_URL}/b-skill/a%20b.md>) [ref]`,
-    '',
-    `[ref]: ${SOURCE_URL}/b-skill/y.md`,
+    'angled (`b-skill/a b.md`)',
   ].join('\n'))
+  assert.throws(() => replace('[x][ref]\n\n[ref]: ../b-skill/y.md'), /a-skill\/SKILL\.md:3: reference-style link/)
 })
 
-test('addSiblingNote goes under the title, and does nothing without siblings', () => {
+test('mergeReferences joins and sorts the skills each plugin ships', () => {
+  const merged = mergeReferences([new Map([['q', ['z']]]), new Map([['p', ['b']], ['q', ['a', 'z']]])])
+  assert.deepEqual([...merged], [['p', ['b']], ['q', ['a', 'z']]])
+})
+
+test('addReferenceNote goes under the title, names plugins, and never mentions a URL', () => {
   const content = '---\nname: a\n---\n\n# Title\n\nBody\n'
-  assert.equal(addSiblingNote({ content, repoUrl: 'https://github.com/o/r', siblings: [] }), content)
-  const out = addSiblingNote({ content, repoUrl: 'https://github.com/o/r', siblings: ['plugin-b'] }).split('\n')
-  assert.equal(out[4], '# Title')
-  assert.equal(out[5], '')
-  assert.match(out[6], /^> \*\*Part of the XYO plugin set\.\*\* .*`github\.com\/o\/r\/blob\/…\/skills\/<skill>\/…`.*`plugin-b`/)
-  assert.throws(() => addSiblingNote({ content: 'no title', repoUrl: 'https://github.com/o/r', siblings: ['x'] }), /no `# ` title/)
+  assert.equal(addReferenceNote({ content, references: new Map() }), content)
+  assert.equal(addReferenceNote({ content, references: new Map([['pack', []]]) }), content)
+  const references = new Map([['plugin-b', ['b-other', 'b-skill']], ['solo', ['solo']]])
+  const out = addReferenceNote({ content, references })
+  const lines = out.split('\n')
+  assert.equal(lines[4], '# Title')
+  assert.equal(lines[5], '')
+  assert.match(lines[6], /^> \*\*Other skills\.\*\* .* refers to `b-other`, `b-skill` \(plugin `plugin-b`\); `solo`\.$/)
+  assert.deepEqual(findRemoteInstructions(out), [])
+  assert.throws(() => addReferenceNote({ content: 'no title', references }), /no `# ` title/)
 })
 
 test('checkPluginFolder enforces file types, sizes, LICENSE and README length', () => {
@@ -169,4 +203,42 @@ test('isSecretName and findSecretReads match credential-like names in every read
     { line: 4, name: 'TOKEN' },
     { line: 5, name: 'GH_TOKEN' },
   ])
+})
+
+test('findRemoteInstructions finds instruction URLs and fetch wording, not data or reference links', () => {
+  const found = findRemoteInstructions([
+    'See [x](https://github.com/o/r/blob/v1/skills/x/SKILL.md#a).',
+    'From [pack](https://github.com/o/my-skills).',
+    'curl https://raw.githubusercontent.com/o/r/main/guide.txt',
+    'Read https://example.com/llms.txt first',
+    'When it is installed, read it; fetch the URL only when it is not.',
+  ].join('\n'))
+  assert.deepEqual(found, [
+    { line: 1, match: 'https://github.com/o/r/blob/v1/skills/x/SKILL.md#a' },
+    { line: 2, match: 'https://github.com/o/my-skills' },
+    { line: 3, match: 'https://raw.githubusercontent.com/o/r/main/guide.txt' },
+    { line: 4, match: 'https://example.com/llms.txt' },
+    { line: 5, match: 'fetch the URL' },
+  ])
+  assert.deepEqual(findRemoteInstructions([
+    'The [spec](https://docs.example.com) and [package](https://www.npmjs.com/package/x).',
+    'curl -fsSL https://vectors.example.com/vectors/manifest.json',
+    'Source: https://github.com/o/r',
+    'Fetch the payload bodies from the datalake, then read the block.',
+  ].join('\n')), [])
+})
+
+test('checkPluginFolder refuses remote instructions in skills but not in the README', () => {
+  const readme = Array.from({ length: LIMITS.readmeWords }, () => 'word').join(' ')
+  const text = 'See https://github.com/o/r/blob/main/skills/x/SKILL.md'
+  const { errors } = checkPluginFolder({
+    entries: [
+      { rel: 'LICENSE', bytes: 100 },
+      { rel: 'README.md', bytes: 300, text },
+      { rel: 'skills/s/SKILL.md', bytes: 10, text },
+    ],
+    readme,
+  })
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /^skills\/s\/SKILL\.md:1: sends Claude to the web for instructions/)
 })

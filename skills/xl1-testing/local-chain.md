@@ -46,9 +46,11 @@ before shipping.
 
 ## Setup
 
-```sh
-npm install -g @xyo-network/xl1-cli   # or: npm i @xyo-network/xl1-cli in a project
-```
+`xl1` is the command of the `@xyo-network/xl1-cli` npm package. Check that it is
+there with `xl1 --version`, or `pnpm exec xl1 --version` in a project that
+depends on the package (then prefix the commands below with `pnpm exec`). If
+neither works, ask the user to install it, globally or as a dev dependency of
+the project. Do not install it globally for them.
 
 Start the chain (foreground; it stays running and logs block production):
 

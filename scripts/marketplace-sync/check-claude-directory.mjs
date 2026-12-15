@@ -9,11 +9,16 @@
 // The limits mirror the directory's refusal messages: text and image files
 // only (plus the usual repository files), at most 500 KiB of non-image files
 // together, each non-image file under 256 KiB, at most 512 files, and a
-// README of at least 40 words plus a LICENSE in each plugin folder. Two of its
-// policy findings are checked too: a plugin.json that declares `dependencies`,
-// and text that reads a secret-named variable (an environment variable, or a
-// shell or template `$NAME`), which the directory reports as using a
-// credential from the user's machine. It names `$PWD` as one.
+// README of at least 40 words plus a LICENSE in each plugin folder. Three of
+// its policy findings are checked too:
+// - a plugin.json that declares `dependencies`;
+// - text that reads a secret-named variable (an environment variable, or a
+//   shell or template `$NAME`), which the directory reports as using a
+//   credential from the user's machine. It names `$PWD` as one;
+// - a skill that sends Claude to a URL for instructions, which the directory's
+//   policy bans. This is a heuristic: it finds links to files in a hosted
+//   repository, to skill packs and to agent instruction files, and wording such
+//   as "fetch the URL". Passing it does not prove the directory will agree.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { argv, exit } from 'node:process'
@@ -87,6 +92,36 @@ export function findSecretReads(text) {
   return found
 }
 
+// URLs that hold instructions rather than data or reference pages: files and
+// folders in a hosted repository, a skill pack's repository, and the file names
+// agents load instructions from.
+const INSTRUCTION_URLS = [
+  /^https?:\/\/(?:www\.)?(?:github|gitlab)\.com\/[^\s/]+\/[^\s/]+\/(?:-\/)?(?:blob|tree|raw)\//i,
+  /^https?:\/\/(?:www\.)?github\.com\/[^\s/]+\/[^\s/#?]*skills?(?:[/#?]|$)/i,
+  /^https?:\/\/(?:raw\.githubusercontent|gist\.github|gist\.githubusercontent)\.com\//i,
+  /\/(?:SKILL|AGENTS|CLAUDE|GEMINI)\.md(?:[#?]|$)/i,
+  /\/llms(?:-full)?\.txt(?:[#?]|$)/i,
+]
+const URL_RE = /https?:\/\/[^\s<>()[\]"'`|]+/g
+const FETCH_WORDING_RE = /\b(?:fetch|open|load|read|download|follow|browse)\s+(?:the|that|this|its|each)\s+(?:linked\s+)?(?:url|web ?page|source revision|accessible source)\b/i
+
+/**
+ * Lines of `text` that send Claude to the web for instructions, as
+ * `{ line, match }`, where `match` is the URL or the wording.
+ */
+export function findRemoteInstructions(text) {
+  const found = []
+  for (const [index, line] of text.split('\n').entries()) {
+    for (const [raw] of line.matchAll(URL_RE)) {
+      const url = raw.replace(/[.,;:!?*]+$/, '')
+      if (INSTRUCTION_URLS.some((pattern) => pattern.test(url))) found.push({ line: index + 1, match: url })
+    }
+    const wording = FETCH_WORDING_RE.exec(line)
+    if (wording) found.push({ line: index + 1, match: wording[0] })
+  }
+  return found
+}
+
 /**
  * Checks one plugin folder. `entries` are `{ rel, bytes, isSymlink?, text? }`
  * with POSIX paths relative to the folder, and `text` set for text files;
@@ -107,6 +142,12 @@ export function checkPluginFolder({ entries, readme, manifest = null }) {
     if (entry.bytes >= LIMITS.fileBytes) errors.push(`${entry.rel}: ${entry.bytes} bytes; non-image files must stay under ${LIMITS.fileBytes}`)
     for (const { line, name } of findSecretReads(entry.text ?? '')) {
       errors.push(`${entry.rel}:${line}: reads \`${name}\`, which the directory treats as a credential from the user's machine; take the value as a parameter, or show a placeholder such as YOUR_API_KEY`)
+    }
+    // README.md and the manifest are for people and the listing, not for Claude.
+    if (entry.rel.startsWith('skills/')) {
+      for (const { line, match } of findRemoteInstructions(entry.text ?? '')) {
+        errors.push(`${entry.rel}:${line}: sends Claude to the web for instructions (\`${match}\`), which the directory bans; ship the text in the plugin, or name the skill that holds it`)
+      }
     }
   }
   if (Array.isArray(manifest?.dependencies) && manifest.dependencies.length > 0) {

@@ -76,11 +76,10 @@ flowchart TB
 When designing worker roles, work discovery, concurrent attempts, recovery or
 coordination, consult the cross-cutting
 [ariestools-architecture](https://github.com/ariestools/ariestools-skills/blob/main/skills/ariestools-architecture/SKILL.md)
-skill. That link identifies its canonical source in the separate Aries Tools
-pack. Verify that the adopted pack revision contains the skill before claiming
-it was loaded. If it does not, read an accessible source revision containing
-it and report that revision; if no such source is accessible, record the
-limitation and apply the criteria here.
+skill when it is installed. It ships in the separate Aries Tools pack, and
+older versions of that pack do not have it, so check that it is there before
+claiming it was loaded. If it is not installed, record that limitation and
+apply the criteria here.
 
 Prefer eligible, autonomous, replaceable participants that discover unfinished
 work from durable evidence and reconcile outcomes under the written protocol.

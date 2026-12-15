@@ -25,7 +25,7 @@ pnpm sync:codex  --out .preview/codex               # render the Codex tree
 
 `.preview/` is gitignored. Both commands are idempotent — re-running overwrites the rendered tree without touching anything else.
 
-Without `--combined`, the Claude renderer produces the release layout instead: the skills split across several plugins (see [Claude plugin split](#claude-plugin-split)), with links between plugins pointing at this repo on GitHub. Use `--combined` for local development so every link resolves to your working copy.
+Without `--combined`, the Claude renderer produces the release layout instead: the skills split across several plugins (see [Claude plugin split](#claude-plugin-split)), with links between plugins replaced by plain references. Use `--combined` for local development so every link resolves to your working copy.
 
 ### Claude Code
 
@@ -189,7 +189,7 @@ The Claude plugin directory refuses a plugin folder from an organization that is
 
 - **Bundle.** `xyo-skills` keeps the original plugin name and ships no skills, only `dependencies` on every other plugin, so existing `xyo-skills@xyo-skills` installs keep the whole set.
 - **Dependencies.** Each plugin's `dependencies` go in its entry in the mirror's `.claude-plugin/marketplace.json`, never in its `plugin.json`. The directory refuses a `plugin.json` that declares them from an organization that is not Verified, and it reads only the plugin folder. Claude Code resolves the marketplace entry's `dependencies` when installing from the mirror's marketplace, so installing a plugin there still installs the plugins it links to.
-- **Links between plugins.** Installed plugins live in separate directories, so the renderer points each relative link that crosses into another plugin at the same file in this repo on GitHub, at the release tag. Each affected `SKILL.md` gets a note telling the agent to read the installed copy when it has one.
+- **Links between plugins.** Installed plugins live in separate directories, so a relative link cannot cross into another plugin, and the directory refuses a skill that sends Claude to a URL for instructions. The renderer therefore replaces each link to a skill in another plugin, or in ariestools-skills, with a plain reference such as `xl1-knowledge/gateway.md#units`. Each affected `SKILL.md` gets a note saying which plugin ships each skill. Keep writing normal links in `skills/`: the other channels ship them unchanged. Use inline links, because the renderer rejects reference-style links to another plugin, and don't put skill URLs inside code blocks, where it cannot replace them.
 - **New skills.** Add every new skill to exactly one plugin in `claude-plugins.mjs`; the renderer fails until you do.
 - **Icon.** Set `squareIcon` in `metadata.json` to a square PNG in this repo (512–2048 px on each side, under 2 MB). Each plugin then ships it as `.claude-plugin/icon.png`, with `icon` set in its `plugin.json`. The directory takes a listing's icon only when the plugin is first saved or submitted, so set it before the first submission.
 - **Limits.** `check-claude-directory.mjs` fails CI when a plugin marked `directory: true` would be refused. Check a change locally:

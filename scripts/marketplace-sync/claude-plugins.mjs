@@ -90,51 +90,109 @@ export function assignSkills(plugins, skillNames) {
 }
 
 /**
- * Rewrites relative links that leave this file's plugin. Installed plugins
- * live in separate directories, so such a link cannot resolve; it is pointed
- * at the same file in the public source repo instead (`sourceUrl` ends in
- * `/skills`). `fileRel` is the file's POSIX path under the skills root, such
- * as `xl1-patterns/commit-reveal.md`. Links inside code are left alone.
- * Returns the new content and the plugins that the rewritten links point into.
+ * Skill packs that live in another repository, by GitHub slug, with the
+ * plugin that ships them. Links to them are replaced like cross-plugin links.
  */
-export function rewriteCrossPluginLinks({ content, fileRel, pluginOf, sourceUrl }) {
-  const fromPlugin = pluginOf.get(fileRel.split('/')[0])
-  const targets = new Set()
-  let out = ''
-  let cursor = 0
-  for (const link of locateLinks(maskCode(content))) {
-    const parsed = parseLinkTarget(link.target)
-    if (parsed.kind !== 'relative' || parsed.path === '') continue
-    const targetRel = path.posix.normalize(path.posix.join(path.posix.dirname(fileRel), parsed.path))
-    if (targetRel.startsWith('..')) continue
-    const toPlugin = pluginOf.get(targetRel.split('/')[0])
-    if (!toPlugin || toPlugin === fromPlugin) continue
-    const hashIdx = link.target.indexOf('#')
-    const fragment = hashIdx === -1 ? '' : link.target.slice(hashIdx)
-    out += content.slice(cursor, link.start) + `${sourceUrl}/${encodeURI(targetRel)}${fragment}`
-    cursor = link.end
-    targets.add(toPlugin)
+export const COMPANION_REPOS = new Map([['ariestools/ariestools-skills', 'ariestools-skills']])
+
+const GITHUB_LINK_RE = /^https:\/\/github\.com\/([^/#?]+\/[^/#?]+)(?:\/(?:blob|tree)\/[^/]+\/skills\/([^#?]+))?\/?(?:#(.*))?$/
+
+/** Plain-text reference that replaces a link to `rel`, a path such as `xl1-knowledge/gateway.md`. */
+function skillReference({ text, rel, fragment }) {
+  const [skill, ...rest] = rel.replace(/\/$/, '').split('/')
+  const file = rest.join('/')
+  const plain = text.replaceAll('`', '').trim()
+  if ((file === '' || file === 'SKILL.md') && !fragment) {
+    if (plain === skill) return `\`${skill}\``
+    return plain.includes(skill) ? text : `${text} (\`${skill}\`)`
   }
-  return { content: out + content.slice(cursor), targets: [...targets].sort() }
+  const name = `${skill}/${file || 'SKILL.md'}`
+  const reference = `\`${name}${fragment ? `#${fragment}` : ''}\``
+  if (plain === name) return reference
+  const prefix = `${name} § `
+  return `${text.startsWith(prefix) ? text.slice(prefix.length) : text} (${reference})`
 }
 
 /**
- * Inserts a note under a router's `# ` title saying where its rewritten
- * links lead, so an agent reads an installed sibling skill rather than
- * fetching the URL. `repoUrl` is the public source repo; `siblings` are the
- * plugins the links point into (dependencies, or higher layers it hands off to).
+ * Replaces every link to a skill that this file's plugin does not ship with a
+ * plain reference such as `xl1-knowledge/gateway.md#units`: relative links
+ * into another plugin, and GitHub links to this repo or a companion pack.
+ *
+ * Installed plugins live in separate directories, so a relative link cannot
+ * resolve, and the plugin directory refuses a skill that sends Claude to a URL
+ * for instructions. `fileRel` is the file's POSIX path under the skills root,
+ * such as `xl1-patterns/commit-reveal.md`; `sourceSlug` is this repo's GitHub
+ * slug. Links inside code are left alone (check-claude-directory.mjs fails on
+ * a skill URL there). Returns the new content and `references`, a Map of
+ * plugin name to the sorted skills referenced in it (empty when only the pack
+ * was named).
  */
-export function addSiblingNote({ content, repoUrl, siblings }) {
-  if (siblings.length === 0) return content
-  const host = repoUrl.replace(/^https?:\/\//, '')
-  const list = siblings.map((name) => `\`${name}\``).join(', ')
+export function replaceSkillLinks({ content, fileRel, pluginOf, sourceSlug }) {
+  const fromPlugin = pluginOf.get(fileRel.split('/')[0])
+  const found = new Map()
+  let out = ''
+  let cursor = 0
+  for (const link of locateLinks(maskCode(content))) {
+    const resolved = resolveSkillLink({ target: link.target, fileRel, pluginOf, sourceSlug })
+    if (!resolved || resolved.plugin === fromPlugin) continue
+    if (link.textStart === -1) {
+      throw new Error(`${fileRel}:${link.line}: reference-style link to another plugin's skill (${link.target}); use an inline link`)
+    }
+    const text = content.slice(link.textStart, link.textEnd)
+    out += content.slice(cursor, link.textStart - 1) + (resolved.rel === '' ? text : skillReference({ text, ...resolved }))
+    cursor = link.linkEnd
+    if (!found.has(resolved.plugin)) found.set(resolved.plugin, new Set())
+    if (resolved.rel !== '') found.get(resolved.plugin).add(resolved.rel.split('/')[0])
+  }
+  const references = new Map([...found].sort(([a], [b]) => a.localeCompare(b)).map(([plugin, skills]) => [plugin, [...skills].sort()]))
+  return { content: out + content.slice(cursor), references }
+}
+
+// `{ plugin, rel, fragment }` for a link to a known skill, or null. `rel` is ''
+// for a link to a pack's repository rather than one of its skills.
+function resolveSkillLink({ target, fileRel, pluginOf, sourceSlug }) {
+  const parsed = parseLinkTarget(target)
+  if (parsed.kind === 'relative' && parsed.path !== '') {
+    const rel = path.posix.normalize(path.posix.join(path.posix.dirname(fileRel), parsed.path))
+    const plugin = rel.startsWith('..') ? undefined : pluginOf.get(rel.split('/')[0])
+    return plugin ? { plugin, rel, fragment: parsed.anchor } : null
+  }
+  const match = parsed.kind === 'external' ? GITHUB_LINK_RE.exec(target) : null
+  if (!match) return null
+  const [, slug, rel = '', fragment = null] = match
+  if (COMPANION_REPOS.has(slug)) return { plugin: COMPANION_REPOS.get(slug), rel, fragment }
+  const plugin = slug === sourceSlug ? pluginOf.get(rel.split('/')[0]) : undefined
+  return plugin ? { plugin, rel, fragment } : null
+}
+
+/** Merges `references` maps from several files of one skill. */
+export function mergeReferences(maps) {
+  const merged = new Map()
+  for (const map of maps) {
+    for (const [plugin, skills] of map) merged.set(plugin, [...new Set([...(merged.get(plugin) ?? []), ...skills])].sort())
+  }
+  return new Map([...merged].sort(([a], [b]) => a.localeCompare(b)))
+}
+
+/**
+ * Inserts a note under a router's `# ` title saying what the plain references
+ * mean and which plugin ships each skill. It must never send the reader to a
+ * URL: the plugin directory refuses skills that fetch their instructions.
+ */
+export function addReferenceNote({ content, references }) {
+  const shipped = [...references].filter(([, skills]) => skills.length > 0)
+  if (shipped.length === 0) return content
+  const list = shipped.map(([plugin, skills]) => {
+    const names = skills.map((skill) => `\`${skill}\``).join(', ')
+    return skills.length === 1 && skills[0] === plugin ? names : `${names} (plugin \`${plugin}\`)`
+  }).join('; ')
   const note = [
-    `> **Part of the XYO plugin set.** Links to \`${host}/blob/…/skills/<skill>/…\` point at skills shipped in other plugins of this set (${list}).`,
-    '> When that skill is installed, read its local copy of the file; fetch the URL only when it is not.',
+    `> **Other skills.** A reference such as \`<skill>/<file>.md#<heading>\` names a file in another installed skill. This skill refers to ${list}.`,
+    '> If one of them is not installed, say so, name the plugin that ships it, and continue with what is here.',
   ].join('\n')
   const lines = content.split('\n')
   const title = lines.findIndex((line) => line.startsWith('# '))
-  if (title === -1) throw new Error('router has no `# ` title to put the sibling-plugin note under')
+  if (title === -1) throw new Error('router has no `# ` title to put the reference note under')
   lines.splice(title + 1, 0, '', note)
   return lines.join('\n')
 }

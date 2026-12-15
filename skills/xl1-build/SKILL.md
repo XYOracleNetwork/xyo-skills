@@ -170,17 +170,17 @@ The PRD file shape:
 
 ## Architecture review
 
-<multi-party plans only; omit otherwise. Answer each of the ten [review questions](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-patterns/architecture-principles.md#review-questions) in one line from the spec; write `TBD` where implementation must decide>
+<multi-party plans only; omit otherwise. Answer each of the ten review questions (`xl1-patterns/architecture-principles.md#review-questions`) in one line from the spec; write `TBD` where implementation must decide>
 
 ## Acceptance criteria
 
-This project is complete when ALL of the following pass. If any item fails, fix it and re-walk; do not stop on partial pass. See [xy-development/workflow.md § Applying the Definition of Done](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-development/workflow.md#applying-the-definition-of-done) for the gate rules (its Layers 1–3 are Gates 1–3 here).
+This project is complete when ALL of the following pass. If any item fails, fix it and re-walk; do not stop on partial pass. A reference such as `<skill>/<file>.md#<heading>` names a file in an installed agent skill; if that skill is not installed, say so instead of guessing what it requires. See `xy-development/workflow.md#applying-the-definition-of-done` for the gate rules (its Layers 1–3 are Gates 1–3 here).
 
 ### Gate 1 — Generic DoD
-See [xy-development/workflow.md § Definition of Done](https://github.com/ariestools/ariestools-skills/blob/main/skills/xy-development/workflow.md#definition-of-done). Always applies.
+See `xy-development/workflow.md#definition-of-done`. Always applies.
 
 ### Gate 2 — Domain DoD
-See [xl1-testing/dapp-checklist.md](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-testing/dapp-checklist.md). Applies when the project is a browser-facing dApp on XL1 (omit this gate for service-only / CLI-only projects). With Runtime dapp-kit, also [dapp-kit conformance](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-dapp-kit/conformance.md#minimum-agent-completion-expectations).
+See `xl1-testing/dapp-checklist.md`. Applies when the project is a browser-facing dApp on XL1 (omit this gate for service-only / CLI-only projects). With Runtime dapp-kit, also `xl1-dapp-kit/conformance.md#minimum-agent-completion-expectations`.
 
 ### Gate 3 — Project-specific criteria
 
@@ -211,7 +211,7 @@ The Build target / Skills referenced / Plugin version / Notes sections are **res
 
 For multi-party plans, `architecture-principles` is in `Patterns:` and the agent writes the Architecture review section the same way — no new questions. It is the design's answer to [Architecture principles — Review questions](../xl1-patterns/architecture-principles.md#review-questions); the implementing agent replaces every `TBD` before walking the completion gate.
 
-Every link written into `PRD.md` is an absolute GitHub URL: the file lives in the user's project, where this pack's relative `../` paths do not resolve.
+`PRD.md` names skill files as `<skill>/<file>.md#<heading>` references, never as links: the file lives in the user's project, where this pack's relative `../` paths do not resolve, and a later session should read the installed skill rather than a web copy.
 
 After the PRD is written, hand off explicitly:
 
