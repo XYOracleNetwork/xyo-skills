@@ -31,6 +31,6 @@ metadata:
 
 ## Why this stub exists
 
-It ships only to Skills.sh, for older installs that still resolve this name; the Claude and Codex plugins no longer include it, and the xyo skills link to ariestools-skills by URL. Do not expand this stub with toolchain docs — edit [`ariestools/ariestools-skills`](https://github.com/ariestools/ariestools-skills) instead.
+It ships only to Skills.sh, for older installs that still resolve this name; the Claude and Codex plugins no longer include it, and the XYO skills link to ariestools-skills by URL. Do not expand this stub with toolchain docs — edit [`ariestools/ariestools-skills`](https://github.com/ariestools/ariestools-skills) instead.
 
 Deep-link shim still present for older links: [testing.md](testing.md).

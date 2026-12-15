@@ -83,7 +83,7 @@ import {
 
 Pure declarative content. No `from`, no `creator`, no `owner` — those are derived structurally from the wrapping BoundWitness. Fields:
 
-- `contentType` (string) — MIME type (`'text/plain'`, `'image/png'`, `'application/json'`)
+- `contentType` (string) — the content's MIME type, such as `'text/plain'` or `'application/json'`; binary types work too
 - `content` (string) — base64 for binary, raw for text/JSON
 
 The inscription ID is the data hash of the payload, established by the wrapping BoundWitness rather than any payload field.

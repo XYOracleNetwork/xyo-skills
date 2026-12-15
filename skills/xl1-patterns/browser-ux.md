@@ -171,7 +171,7 @@ This makes read-only browsing the default and gates write actions on wallet conn
 Hashes (64 chars) and addresses (40 chars) are too long to display in full in most UI contexts. Always:
 
 1. **Clamp the display value** to a readable prefix + suffix, e.g., `a1b2c3d4...ef567890`. Users don't read full hex strings.
-2. **Provide a copy-to-clipboard action.** Every clamped value must have a way to copy the full, untruncated value. A click-to-copy icon or a tooltip with a copy button both work.
+2. **Provide a copy-to-clipboard action.** Every clamped value must have a way to copy the full, untruncated value. Put a copy button beside the value or in its tooltip.
 
 ```tsx
 function HashDisplay({ value }: { value: string }) {
