@@ -55,7 +55,7 @@ Browse and install through your coding agent's built-in skill marketplace.
 /plugin install xyo-skills
 ```
 
-In the Claude marketplace the XYO skills come as several plugins: `xyo-xl1-knowledge`, `xl1-patterns`, `xl1-dapp-workflow` and `xl1-scaffold`. `xyo-skills` installs all of them. To take only part of the set, install one of those plugins instead; that also installs the plugins its skills link to.
+In the Claude marketplace the XYO skills come as several plugins: XYO XL1 Knowledge (`xyo-xl1-knowledge`), XL1 Patterns (`xl1-patterns`), XL1 dApp Workflow (`xl1-dapp-workflow`) and XL1 Scaffold (`xl1-scaffold`). `xyo-skills` installs all of them. To take only part of the set, install one of those plugins instead; that also installs the plugins its skills link to.
 
 ##### Claude Desktop app
 
@@ -81,9 +81,9 @@ The `/plugin` slash commands aren't available in the Claude Code desktop app —
 
    ![Add marketplace URL dialog](docs/images/claude/install/05-add-marketplace-url.png)
 
-6. In the plugin directory that opens, click the **Code** tab in the top row, then the **xyo-skills** marketplace pill in the second row. Find **Xyo skills** and click the **+** to install.
+6. In the plugin directory that opens, click the **Code** tab in the top row, then the **xyo-skills** marketplace pill in the second row. Find **XYO Skills** and click the **+** to install.
 
-   ![Navigate to Code → xyo-skills and install Xyo skills](docs/images/claude/install/06-install-from-directory.png)
+   ![Navigate to Code → xyo-skills and install XYO Skills](docs/images/claude/install/06-install-from-directory.png)
 
 ##### Claude Team Setup
 

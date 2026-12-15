@@ -22,6 +22,10 @@ import { locateLinks, maskCode, parseLinkTarget } from '../markdown-links.mjs'
  * it ships no skills and depends on every other plugin, so existing
  * `xyo-skills@xyo-skills` installs keep getting the whole set.
  * `dependencies` lists sibling plugins whose skills this one links to.
+ * `displayName` is what people see. Without one, Claude builds a title from
+ * `name` and shows "Xl1 Patterns", so every plugin sets it, with XYO and XL1 in
+ * capitals. The bundle takes its display name from metadata.json. `name` is the
+ * install ID: it stays lowercase and must never change.
  */
 export const CLAUDE_PLUGINS = [
   {
@@ -33,6 +37,7 @@ export const CLAUDE_PLUGINS = [
   },
   {
     name: 'xyo-xl1-knowledge',
+    displayName: 'XYO XL1 Knowledge',
     directory: true,
     skills: ['xyo-knowledge', 'xl1-knowledge'],
     dependencies: [],
@@ -41,6 +46,7 @@ export const CLAUDE_PLUGINS = [
   },
   {
     name: 'xl1-patterns',
+    displayName: 'XL1 Patterns',
     directory: true,
     skills: ['xl1-patterns'],
     dependencies: ['xyo-xl1-knowledge'],
@@ -49,6 +55,7 @@ export const CLAUDE_PLUGINS = [
   },
   {
     name: 'xl1-dapp-workflow',
+    displayName: 'XL1 dApp Workflow',
     directory: true,
     skills: ['xl1-build', 'xl1-dapp-kit', 'xl1-testing', 'xyo-sub-protocol'],
     dependencies: ['xyo-xl1-knowledge', 'xl1-patterns'],
@@ -57,6 +64,7 @@ export const CLAUDE_PLUGINS = [
   },
   {
     name: 'xl1-scaffold',
+    displayName: 'XL1 Scaffold',
     // Ships the scaffold's JavaScript runtime, which the directory accepts
     // only from Verified organizations. Installable from this marketplace.
     directory: false,

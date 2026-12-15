@@ -5,10 +5,12 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { addReferenceNote, assignSkills, CLAUDE_PLUGINS, mergeReferences, replaceSkillLinks } from './marketplace-sync/claude-plugins.mjs'
-import { checkPluginFolder, findRemoteInstructions, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
+import { checkPluginFolder, findImageReferences, findRemoteInstructions, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
+import { SUNSET_SKILL, sunsetFiles } from './marketplace-sync/sunset.mjs'
 import { isRedirectStub, parseMetadata } from './skill-layers.mjs'
 
 const SKILLS_DIR = fileURLToPath(new URL('../skills', import.meta.url))
+const METADATA = JSON.parse(readFileSync(fileURLToPath(new URL('marketplace-sync/metadata.json', import.meta.url)), 'utf8'))
 const SOURCE_SLUG = 'o/r'
 
 const pluginOf = new Map([
@@ -35,6 +37,15 @@ test('the bundle plugin keeps the original name and depends on every other plugi
     [...bundles[0].dependencies].sort(),
     CLAUDE_PLUGINS.filter((plugin) => !plugin.bundle).map((plugin) => plugin.name).sort(),
   )
+})
+
+test('every plugin has a display name with XYO and XL1 in capitals, and a lowercase ID', () => {
+  for (const plugin of CLAUDE_PLUGINS) {
+    const displayName = plugin.bundle ? METADATA.displayName : plugin.displayName
+    assert.match(displayName ?? '', /\b(?:XYO|XL1)\b/, plugin.name)
+    for (const [word] of displayName.matchAll(/\b(?:xyo|xl1)\b/gi)) assert.equal(word, word.toUpperCase(), displayName)
+    assert.match(plugin.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  }
 })
 
 test('assignSkills rejects a skill left out, a skill in two plugins, and an unknown dependency', () => {
@@ -241,4 +252,43 @@ test('checkPluginFolder refuses remote instructions in skills but not in the REA
   })
   assert.equal(errors.length, 1)
   assert.match(errors[0], /^skills\/s\/SKILL\.md:1: sends Claude to the web for instructions/)
+})
+
+test('findImageReferences finds image and font names and types, not similar words', () => {
+  const matches = (text) => findImageReferences(text).map(({ match }) => match)
+  assert.deepEqual(matches("`'image/png'` and font/woff2"), ['image/png', 'font/woff2'])
+  assert.deepEqual(matches('see ./assets/xyo-icon.svg\nor logo.PNG'), ['xyo-icon.svg', 'logo.PNG'])
+  assert.deepEqual(findImageReferences('a\nlogo.png').map(({ line }) => line), [2])
+  assert.deepEqual(matches('Say so in the lexicon. An OCI-image route. Image bytes / JSON. application/json'), [])
+})
+
+test('checkPluginFolder refuses image names only in a plugin that ships an image, and exempts the manifest', () => {
+  const readme = 'word '.repeat(LIMITS.readmeWords)
+  const text = [
+    { rel: 'LICENSE', bytes: 1 },
+    { rel: 'README.md', bytes: readme.length, text: readme },
+    { rel: '.claude-plugin/plugin.json', bytes: 1, text: '{"icon": "./.claude-plugin/icon.png"}' },
+    { rel: 'skills/a/SKILL.md', bytes: 1, text: 'type `image/png`' },
+  ]
+  const icon = { rel: '.claude-plugin/icon.png', bytes: 1 }
+  assert.deepEqual(checkPluginFolder({ entries: text, readme }).errors, [])
+  const { errors } = checkPluginFolder({ entries: [...text, icon], readme })
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /^skills\/a\/SKILL\.md:1: names an image or font \(`image\/png`\)/)
+})
+
+test('sunsetFiles names every directory plugin, ships no image, and passes the directory check', () => {
+  const files = sunsetFiles({ metadata: METADATA, plugins: CLAUDE_PLUGINS, marketplaceRepo: 'o/r' })
+  const skill = files[`skills/${SUNSET_SKILL}/SKILL.md`]
+  const manifest = JSON.parse(files['.claude-plugin/plugin.json'])
+  assert.equal(manifest.name, 'xyo-skills')
+  assert.equal(manifest.version, METADATA.version)
+  assert.ok(!('icon' in manifest) && !('displayName' in manifest))
+  for (const plugin of CLAUDE_PLUGINS.filter(({ directory }) => directory)) {
+    for (const text of [skill, files['README.md'], manifest.description]) assert.ok(text.includes(plugin.displayName), plugin.name)
+  }
+  assert.doesNotMatch(skill, /https?:/)
+  const entries = Object.entries({ ...files, LICENSE: 'x' }).map(([rel, text]) => ({ rel, bytes: text.length, text }))
+  assert.ok(entries.every(({ rel }) => rel === 'LICENSE' || /\.(?:md|json)$/.test(rel)))
+  assert.deepEqual(checkPluginFolder({ entries, readme: files['README.md'], manifest }).errors, [])
 })

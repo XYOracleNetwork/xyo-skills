@@ -9,7 +9,7 @@ For the Node / server-side equivalent, see [Node Gateway](gateway-node.md). For 
 **Key npm packages:**
 - `@xyo-network/xl1-browser-system` — Config-driven XL1 provider systems for browser realms (page, worker, service worker, extension background). The integration substrate every browser gateway resolves through.
 - `@xyo-network/xl1-react-client-sdk` — Gateway providers, wallet connection, and client hooks for React dApps. This is the package React apps build against; its in-page gateways are launched through `xl1-browser-system`.
-- `@xyo-network/xl1-blockies` — Address icon generation
+- `@xyo-network/xl1-blockies` — Generates a small avatar from an address
 
 The browser packages above ship as one family with `@xyo-network/xl1-sdk`, all at
 `5.8.3`. The Node runtime pairs with the same SDK line: `@xyo-network/chain-sdk`
@@ -248,7 +248,7 @@ For the methods to call on `defaultGateway` once you have it, see [Gateway](gate
 |---------|---------|
 | `@xyo-network/xl1-browser-system` | Config-driven XL1 provider systems for any browser realm (`launchXl1BrowserGatewaySystem`, `launchXl1BrowserSystem`, `compileXl1BrowserSystem`, `Xl1BrowserSystemActor`, `Xl1FinalizedBlockActor`) |
 | `@xyo-network/xl1-react-client-sdk` | Gateway providers (`WalletGatewayProvider`, `GatewayProvider`, `InPageGatewaysProvider`), wallet connection (`ConnectAccountsStack`), core client hooks (`useProvidedGateway`, etc.) |
-| `@xyo-network/xl1-blockies` | Address icon generation |
+| `@xyo-network/xl1-blockies` | Generates a small avatar from an address |
 | `@ariestools/browser-kit-page` / `-worker` / `-service-worker` / `-plugin` | Realm lifecycle adapters browser-system binds against — install only the realms the app uses |
 
 Previous generation — do not use in new work:

@@ -190,8 +190,9 @@ The Claude plugin directory refuses a plugin folder from an organization that is
 - **Bundle.** `xyo-skills` keeps the original plugin name and ships no skills, only `dependencies` on every other plugin, so existing `xyo-skills@xyo-skills` installs keep the whole set.
 - **Dependencies.** Each plugin's `dependencies` go in its entry in the mirror's `.claude-plugin/marketplace.json`, never in its `plugin.json`. The directory refuses a `plugin.json` that declares them from an organization that is not Verified, and it reads only the plugin folder. Claude Code resolves the marketplace entry's `dependencies` when installing from the mirror's marketplace, so installing a plugin there still installs the plugins it links to.
 - **Links between plugins.** Installed plugins live in separate directories, so a relative link cannot cross into another plugin, and the directory refuses a skill that sends Claude to a URL for instructions. The renderer therefore replaces each link to a skill in another plugin, or in ariestools-skills, with a plain reference such as `xl1-knowledge/gateway.md#units`. Each affected `SKILL.md` gets a note saying which plugin ships each skill. Keep writing normal links in `skills/`: the other channels ship them unchanged. Use inline links, because the renderer rejects reference-style links to another plugin, and don't put skill URLs inside code blocks, where it cannot replace them.
+- **Names.** Every plugin sets a `displayName` with XYO and XL1 in capitals, because Claude otherwise builds a title from the ID and shows "Xl1 Patterns". The bundle uses `displayName` from `metadata.json`. `name` is the install ID: keep it lowercase, and never change it after release.
 - **New skills.** Add every new skill to exactly one plugin in `claude-plugins.mjs`; the renderer fails until you do.
-- **Icon.** Set `squareIcon` in `metadata.json` to a square PNG in this repo (512–2048 px on each side, under 2 MB). Each plugin then ships it as `.claude-plugin/icon.png`, with `icon` set in its `plugin.json`. The directory takes a listing's icon only when the plugin is first saved or submitted, so set it before the first submission.
+- **Icon.** Set `squareIcon` in `metadata.json` to a square PNG in this repo (512–2048 px on each side, under 2 MB). Each plugin then ships it as `.claude-plugin/icon.png`, with `icon` set in its `plugin.json`. The directory takes a listing's icon only when the plugin is first saved or submitted, so set it before the first submission. The directory refuses the icon when the plugin's text names an image or font file, or an image type such as a PNG's MIME type, so keep those out of skill text.
 - **Limits.** `check-claude-directory.mjs` fails CI when a plugin marked `directory: true` would be refused. Check a change locally:
 
 ```shell
@@ -200,6 +201,21 @@ node scripts/marketplace-sync/check-claude-directory.mjs .preview/claude-split
 ```
 
 Submit each `directory: true` folder (`plugins/<name>` in the mirror) to the directory on its own.
+
+### Retiring the original directory listing
+
+The original listing follows the root of the mirror's `main`, which the split turned into a marketplace, so it cannot take new versions. A listing's repository and folder are fixed, but its tracked branch is not. `--sunset` renders one last version for it: the `xyo-skills` plugin with no skills except a notice that names the plugins replacing it.
+
+Publish it only after every `directory: true` plugin is live, because it removes the old skills from the people who update. It goes on the mirror's `directory-sunset` branch, which release automation never touches:
+
+```shell
+git clone https://github.com/XYOracleNetwork/xyo-claude-plugin .preview/sunset
+git -C .preview/sunset switch --orphan directory-sunset
+pnpm sync:claude --sunset --out .preview/sunset
+node scripts/marketplace-sync/check-claude-directory.mjs --folder .preview/sunset
+```
+
+Commit and push that branch, then set the listing's **Tracked branch or tag** to `directory-sunset` in the directory's developer portal.
 
 ### Validating Manifest Generation
 
