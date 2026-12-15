@@ -134,7 +134,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 
 ## Headless Verification
 
-- [ ] A Node verification script exercises the dApp's happy path end-to-end — `GatewayBuilder.buildRunner()` against a seed phrase from `.env`, no browser involved
+- [ ] A Node verification script exercises the dApp's happy path end-to-end — `GatewayBuilder.buildRunner()` against a funded test wallet's seed phrase, no browser involved
 - [ ] The script imports the dApp's own domain functions (e.g., `submitMove`, `revealMove`) — does not re-implement payload construction or transaction logic
 - [ ] Domain functions accept a runner/gateway as a parameter so the same code runs in both browser and Node contexts
 - [ ] The signing account is derived via `generateXyoBaseWalletFromPhrase` + `derivePath('<index>')` and passed to `.account(account)` — addresses match what MetaMask / XYO extension show on the same seed
@@ -143,7 +143,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] If the dApp exposes derived state through a service (REST API, GraphQL, WebSocket — anything the UI calls that is not directly `connection.viewer`), the verification script also reads back through that service surface. **Do not synthesize derived state via direct hash lookups (datalake `get(hashes)`, `viewer.block.payloadsByHash`) in the verify script** — that proves the agent can do the indexer's job, not that the indexer is doing it. The whole point of the service round-trip is to exercise the path the UI exercises
 - [ ] Before declaring "the service is just behind, not buggy," the script asserts BOTH `viewer.finalization.headNumber() ≥ blockContaining(txHash)` AND `indexer.lastIndexedBlock ≥ blockContaining(txHash)` (read from the indexer's progress endpoint — see [Chain Data Indexing — Service § Progress Endpoint](../xl1-patterns/chain-data-indexing-service.md#progress-endpoint)). If both watermarks are past the tx block and the service still returns empty, that is a bug. "Sequence is slow" is not a valid explanation when both watermarks have advanced
 - [ ] `confirmSubmittedTransaction` calls pass explicit options for non-local networks (e.g., `{ attempts: 30, delay: 10_000 }` for Sequence) — defaults time out before finalization
-- [ ] Seed phrase loads from `.env` via `dotenv/config`; never logged, committed, or echoed to console
+- [ ] The seed phrase is input to the script (a CI secret, a secret manager, or a prompt); never hard-coded, logged, committed, or echoed to console
 - [ ] Script defaults to a non-mainnet network (e.g., `XL1_NETWORK=sequence`) — explicit override required to point at mainnet
 - [ ] **(if local vitest chain)** Use `@xyo-network/dapp-kit-vitest-config` `local-xl1` (or its public `apiLocal` installer for an existing `spec/api-local` layout) — see [dApp Kit Vitest](local-chain-dapp-kit-vitest.md)
 

@@ -19,7 +19,7 @@ That symmetry is the verification surface:
 
 > Anything a connected browser user can do, a headless Node script holding the same seed can do too.
 
-Build the dApp the way users will use it (browser wallet, React, providers). Verify it the way agents and CI can drive it (Node + `GatewayBuilder.buildRunner()` + a seed phrase from `.env`). When both paths produce the same on-chain outcome, you have high-confidence verification without the operational cost of a headless browser.
+Build the dApp the way users will use it (browser wallet, React, providers). Verify it the way agents and CI can drive it (Node + `GatewayBuilder.buildRunner()` + a funded test wallet's seed phrase). When both paths produce the same on-chain outcome, you have high-confidence verification without the operational cost of a headless browser.
 
 ---
 
@@ -38,11 +38,11 @@ The pattern complements browser testing — it does not replace user-facing UX v
 
 Agents recognize this pattern from prompts of the form:
 
-> Given the `.env` file in this empty repository which holds a seed phrase for a wallet with Sequence XL1 in accounts 0 and 1, build me a [dApp] …
+> I have a test wallet with Sequence XL1 in accounts 0 and 1. Build me a [dApp] …
 
 The cues:
 
-- An `.env` file with a seed phrase is the signal that headless verification is expected.
+- A funded test wallet is the signal that headless verification is expected.
 - A note about which **accounts** (indices) hold funds tells the agent how to derive signers.
 - The network (mainnet / sequence / local) tells the agent which `DefaultNetworks` entry to point at.
 
@@ -52,23 +52,17 @@ The agent should: (1) build the dApp normally, with browser wallet wiring intact
 
 ## Setup
 
-### 1. Configure environment
+### 1. Choose the network and take the seed phrase
 
-```sh
-# .env
-XL1_NETWORK=sequence
-XL1_SEED_PHRASE="word1 word2 ... word12"
-```
+Default the network to `sequence` with `XL1_NETWORK`, and require an explicit override for mainnet.
 
-Treat the seed phrase like any other secret — never commit, never log, never echo. Load with `dotenv/config` at the very top of the script.
+The script takes the wallet's seed phrase as a `seedPhrase` string from whoever runs it: a CI secret, a secret manager, or a prompt when the script starts. That choice belongs to the user, not the script. Treat the phrase like any other secret — never hard-code, commit, log or echo it.
 
 ### 2. Derive one account per actor
 
 `.buildRunner()` takes an `AccountInstance` directly through `.account()`. The seed-phrase derivation produces one per index — no signer wrapping step.
 
 ```ts
-import 'dotenv/config'
-
 import type { XyoGatewayRunner } from '@xyo-network/xl1-sdk'
 import {
   DefaultNetworks, GatewayBuilder, NetworkDataLakeUrls,
@@ -79,7 +73,7 @@ const id = process.env.XL1_NETWORK ?? 'sequence'
 const network = DefaultNetworks.find((n) => n.id === id)
 if (!network) throw new Error(`Unknown network "${id}"`)
 
-const baseWallet = await generateXyoBaseWalletFromPhrase(process.env.XL1_SEED_PHRASE!)
+const baseWallet = await generateXyoBaseWalletFromPhrase(seedPhrase)
 
 // Account 0 — primary actor (m/44'/60'/0'/0/0)
 const player1Account = await baseWallet.derivePath('0')
@@ -210,7 +204,7 @@ The two-gate poll only works if the indexer service exposes `lastIndexedBlock` p
 Because the script derives via `generateXyoBaseWalletFromPhrase` + `derivePath('<index>')`, the signing identity is bit-for-bit the identity a browser user would have after importing the same seed into the XYO Chrome wallet or MetaMask. After construction, `await runner.signer.address()` will equal `account.address` — that equality is the contract being verified. Implications:
 
 - A developer can fund the seed in MetaMask, then a CI script using the same seed can submit transactions from those funded accounts. No address mismatch, no separate funding step.
-- An agent can set up the seed once in `.env`, exercise the dApp headlessly, then hand the seed to a human reviewer who imports it into the browser wallet and continues from the same state.
+- An agent's verification script and a reviewer's browser wallet can use the same seed, so the reviewer continues from the state the script left.
 - Multi-account flows derived in the script (`derivePath('1')`, `derivePath('2')`, …) match accounts 2, 3, … in MetaMask on the same seed.
 
 If addresses do not line up, the script bypassed the canonical helpers — the failure is in the script, not the chain. See [Identity & Wallets — Anti-Patterns](../xl1-knowledge/identity.md#anti-patterns).
@@ -226,13 +220,13 @@ If addresses do not line up, the script bypassed the canonical helpers — the f
 | Passing `DEFAULT_WALLET_PATH` (or any full BIP44 path string) to `derivePath()` | `generateXyoBaseWalletFromPhrase` already roots the wallet at that path; passing it again double-derives | Pass a bare account index string: `'0'`, `'1'`, `'2'`, … |
 | Calling `.build()` and expecting to submit transactions | `build()` takes no arguments and returns a read-only `XyoGateway` — no `send` / `addPayloadsToChain` on it | Set a signing origin and call `.buildRunner()` |
 | Wrapping the account with `buildSimpleXyoSigner` before building a runner | Unnecessary since 5.0 — the builder takes the `AccountInstance` itself; the wrap is a leftover from the removed `build(signer)` API | Pass the account straight to `.account(account)` |
-| Generating a fresh random wallet at script start | Identity changes every run; impossible to fund or reproduce | Load seed from `.env` and derive deterministically |
-| Logging or committing the seed phrase | Catastrophic if the repo or CI logs are exposed | Treat the seed like any other secret; load via `dotenv/config`; never `console.log` |
+| Generating a fresh random wallet at script start | Identity changes every run; impossible to fund or reproduce | Derive deterministically from the seed phrase the script is given |
+| Logging or committing the seed phrase | Catastrophic if the repo or CI logs are exposed | Treat the seed like any other secret: take it as input, never hard-code, commit or `console.log` it |
 | Building one runner and pretending it represents both parties | Multi-party flows (commit-reveal, atomic exchange) need distinct signing identities to be meaningful | Derive each party from a different index; build a runner per account |
 | Skipping the read-back step after submission | Confirms the chain accepted the tx, not that the data is queryable as the UI expects | Always round-trip — `connection.viewer` for the transaction, the datalake for its off-chain bodies — to assert the shape the UI will read |
 | Reporting "verified" when only `connection.viewer` was exercised but the UI reads from a service | The chain edge passes; the user-facing flow is untested. Indexer bugs that drop or mis-derive payloads slip through | Round-trip through the service surface the UI uses — see [Verifying Derived State Through the Service](#verifying-derived-state-through-the-service). Do not skip the indexer step just because `viewer.transaction.byHash` and a datalake fetch return the data |
 | Confirming "the indexer just hasn't caught up" by reaching into the chain to fetch the payload manually | Synthesizes derived state from primitives the indexer also has access to — proves the agent can do the indexer's job, not that the indexer is doing it. "Sequence is slow" becomes a free pass | Wait for the two-gate poll (`finalization.headNumber()` AND `indexer.lastIndexedBlock` both past the tx block), then assert the service surface. If both gates pass and the service is empty, fail loudly — that is an indexer bug |
-| Pointing the script at `mainnet` for routine verification | Real funds, real chain pressure | Default to `sequence` in `.env`; require an explicit override for mainnet runs |
+| Pointing the script at `mainnet` for routine verification | Real funds, real chain pressure | Default `XL1_NETWORK` to `sequence`; require an explicit override for mainnet runs |
 | Calling `confirmSubmittedTransaction(txHash)` with no options on Sequence | Defaults are `attempts: 20`, `delay: 1_000` — a 20-second total budget. Sequence finalization regularly takes minutes, so the call rejects before the block lands | Pass `{ attempts: 30, delay: 10_000 }` (the verified-working baseline) or tune for your network's cadence |
 
 ---

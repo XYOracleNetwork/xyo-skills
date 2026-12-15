@@ -187,7 +187,8 @@ The Claude plugin directory refuses a plugin folder from an organization that is
 | `xl1-dapp-workflow` | `xl1-build`, `xl1-dapp-kit`, `xl1-testing`, `xyo-sub-protocol` | yes |
 | `xl1-scaffold` | `xl1-scaffold` (with its runtime) | no: needs a Verified organization |
 
-- **Bundle.** `xyo-skills` keeps the original plugin name and only declares `dependencies`, so existing `xyo-skills@xyo-skills` installs keep the whole set.
+- **Bundle.** `xyo-skills` keeps the original plugin name and ships no skills, only `dependencies` on every other plugin, so existing `xyo-skills@xyo-skills` installs keep the whole set.
+- **Dependencies.** Each plugin's `dependencies` go in its entry in the mirror's `.claude-plugin/marketplace.json`, never in its `plugin.json`. The directory refuses a `plugin.json` that declares them from an organization that is not Verified, and it reads only the plugin folder. Claude Code resolves the marketplace entry's `dependencies` when installing from the mirror's marketplace, so installing a plugin there still installs the plugins it links to.
 - **Links between plugins.** Installed plugins live in separate directories, so the renderer points each relative link that crosses into another plugin at the same file in this repo on GitHub, at the release tag. Each affected `SKILL.md` gets a note telling the agent to read the installed copy when it has one.
 - **New skills.** Add every new skill to exactly one plugin in `claude-plugins.mjs`; the renderer fails until you do.
 - **Icon.** Set `squareIcon` in `metadata.json` to a square PNG in this repo (512–2048 px on each side, under 2 MB). Each plugin then ships it as `.claude-plugin/icon.png`, with `icon` set in its `plugin.json`. The directory takes a listing's icon only when the plugin is first saved or submitted, so set it before the first submission.

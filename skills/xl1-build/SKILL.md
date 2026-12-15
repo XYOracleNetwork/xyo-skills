@@ -116,7 +116,7 @@ Ask it for the three multi-party archetypes above, and for any other archetype w
 One final `AskUserQuestion` round, two questions (plus the [runtime question](#runtime-question) if it moved here):
 
 1. **Network target?** (Mainnet / Sequence / Local devnet)
-2. **Headless verification?** (Yes — I want a `.env` seed phrase and a Node verification script / No — browser-only)
+2. **Headless verification?** (Yes — I have a funded test wallet and want a Node verification script / No — browser-only)
 
 Headless verification is the cue that makes [xl1-scaffold](../xl1-scaffold/SKILL.md) wire up `GatewayBuilder.buildRunner()` and run the script before reporting done — explained in [headless-verification](../xl1-testing/headless-testnet-verification.md). When the user says yes, also ask which accounts hold funds (e.g., "accounts 0 and 1") so multi-party roles can be assigned.
 
@@ -134,7 +134,7 @@ Multi-party: <N parties; accounts 0 and 1 hold funds | n/a>
 History/browse: <public read-only via in-page datalake | wallet-gated | none>
 Runtime: <classic | dapp-kit>
 Backend: <monorepo with xl1-service indexer | react only | dapp-kit headless runtime (only, and always, when Runtime is dapp-kit)>
-Headless verification: <yes — .env seed phrase + Node script | no>
+Headless verification: <yes — test wallet + Node script | no>
 Skills: <comma-separated xyo-skills plugin skill names that informed this plan or will guide scaffolding (e.g. "xl1-build, xl1-patterns, xl1-scaffold"; add xl1-dapp-kit when Runtime is dapp-kit)>
 Version: <this plugin's version, formatted "xl1-build v<version>" — read from xl1-build's frontmatter metadata.version; all xyo-skills travel together so one stamp covers every entry in `Skills` above (e.g. "xl1-build v<version>")>
 Notes: <any free-form constraint from the user that doesn't fit a slot>
@@ -166,7 +166,7 @@ The PRD file shape:
 - **History/browse:** <public read-only via in-page datalake | wallet-gated | none>
 - **Runtime:** <classic | dapp-kit>
 - **Backend:** <monorepo with xl1-service indexer | react only | dapp-kit headless runtime>
-- **Headless verification:** <yes — .env seed phrase + Node script | no>
+- **Headless verification:** <yes — test wallet + Node script | no>
 
 ## Architecture review
 

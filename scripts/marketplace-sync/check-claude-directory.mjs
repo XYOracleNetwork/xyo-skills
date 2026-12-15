@@ -9,7 +9,11 @@
 // The limits mirror the directory's refusal messages: text and image files
 // only (plus the usual repository files), at most 500 KiB of non-image files
 // together, each non-image file under 256 KiB, at most 512 files, and a
-// README of at least 40 words plus a LICENSE in each plugin folder.
+// README of at least 40 words plus a LICENSE in each plugin folder. Two of its
+// policy findings are checked too: a plugin.json that declares `dependencies`,
+// and text that reads a secret-named variable (an environment variable, or a
+// shell or template `$NAME`), which the directory reports as using a
+// credential from the user's machine. It names `$PWD` as one.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { argv, exit } from 'node:process'
@@ -45,12 +49,51 @@ function isAllowed(rel) {
   return TEXT_EXTENSIONS.has(ext) || IMAGE_EXTENSIONS.has(ext)
 }
 
+// Words that make a variable name read as a credential. Names are split on `_`,
+// `-` and camelCase, so `SEED_PHRASE`, `seedPhrase` and `PWD` all count.
+const SECRET_WORDS = new Set(['pwd', 'pass', 'passwd', 'password', 'passphrase', 'secret', 'secrets', 'token', 'tokens', 'seed', 'mnemonic', 'phrase', 'credential', 'credentials', 'apikey'])
+const SECRET_PAIRS = [['api', 'key'], ['private', 'key'], ['access', 'key'], ['secret', 'key']]
+
+export function isSecretName(name) {
+  const words = name.replaceAll(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().split(/[_-]+/).filter(Boolean)
+  if (words.some((word) => SECRET_WORDS.has(word))) return true
+  return SECRET_PAIRS.some(([a, b]) => words.some((word, i) => word === a && words[i + 1] === b))
+}
+
+const VARIABLE_READS = [
+  /process\.env\.([A-Za-z_]\w*)/g,
+  /process\.env\[\s*['"`]([^'"`]+)['"`]\s*\]/g,
+  /import\.meta\.env\.([A-Za-z_]\w*)/g,
+  /os\.(?:getenv\(|environ(?:\.get\(|\[))\s*['"]([^'"]+)['"]/g,
+  /Deno\.env\.get\(\s*['"]([^'"]+)['"]/g,
+  /\$\{?([A-Za-z_]\w*)/g,
+]
+
 /**
- * Checks one plugin folder. `entries` are `{ rel, bytes, isSymlink? }` with
- * POSIX paths relative to the folder; `readme` is README.md's text or null.
- * Returns `{ errors, textBytes }`.
+ * Lines of `text` that read a secret-named variable, as `{ line, name }`.
  */
-export function checkPluginFolder({ entries, readme }) {
+export function findSecretReads(text) {
+  const found = []
+  const lines = text.split('\n')
+  for (const [index, line] of lines.entries()) {
+    const names = new Set()
+    for (const pattern of VARIABLE_READS) {
+      for (const match of line.matchAll(pattern)) {
+        if (isSecretName(match[1])) names.add(match[1])
+      }
+    }
+    for (const name of names) found.push({ line: index + 1, name })
+  }
+  return found
+}
+
+/**
+ * Checks one plugin folder. `entries` are `{ rel, bytes, isSymlink?, text? }`
+ * with POSIX paths relative to the folder, and `text` set for text files;
+ * `readme` is README.md's text or null, and `manifest` the parsed
+ * .claude-plugin/plugin.json or null. Returns `{ errors, textBytes }`.
+ */
+export function checkPluginFolder({ entries, readme, manifest = null }) {
   const errors = []
   let textBytes = 0
   for (const entry of entries) {
@@ -62,6 +105,12 @@ export function checkPluginFolder({ entries, readme }) {
     if (isImage(entry.rel)) continue
     textBytes += entry.bytes
     if (entry.bytes >= LIMITS.fileBytes) errors.push(`${entry.rel}: ${entry.bytes} bytes; non-image files must stay under ${LIMITS.fileBytes}`)
+    for (const { line, name } of findSecretReads(entry.text ?? '')) {
+      errors.push(`${entry.rel}:${line}: reads \`${name}\`, which the directory treats as a credential from the user's machine; take the value as a parameter, or show a placeholder such as YOUR_API_KEY`)
+    }
+  }
+  if (Array.isArray(manifest?.dependencies) && manifest.dependencies.length > 0) {
+    errors.push('.claude-plugin/plugin.json declares `dependencies`, which the directory accepts only from Verified organizations; declare them in the marketplace entry instead')
   }
   if (textBytes > LIMITS.textBytes) errors.push(`non-image files hold ${textBytes} bytes together; the limit is ${LIMITS.textBytes}`)
   if (entries.length > LIMITS.files) errors.push(`${entries.length} files; the limit is ${LIMITS.files}`)
@@ -86,7 +135,9 @@ async function collect(dir) {
       } else if (entry.isDirectory()) {
         await walk(full)
       } else {
-        entries.push({ rel, bytes: (await fs.stat(full)).size })
+        const bytes = (await fs.stat(full)).size
+        const text = TEXT_EXTENSIONS.has(path.extname(entry.name).toLowerCase()) ? await fs.readFile(full, 'utf8') : undefined
+        entries.push({ rel, bytes, text })
       }
     }
   }
@@ -105,7 +156,8 @@ async function main() {
     const dir = path.join(root, 'plugins', plugin.name)
     const entries = await collect(dir)
     const readme = await fs.readFile(path.join(dir, 'README.md'), 'utf8').catch(() => null)
-    const { errors, textBytes } = checkPluginFolder({ entries, readme })
+    const manifest = JSON.parse(await fs.readFile(path.join(dir, '.claude-plugin/plugin.json'), 'utf8'))
+    const { errors, textBytes } = checkPluginFolder({ entries, readme, manifest })
     const size = `${(textBytes / 1024).toFixed(1)} KiB of ${LIMITS.textBytes / 1024} KiB, ${entries.length} files`
     if (!plugin.directory) {
       console.log(`- ${plugin.name}: ${size} (not submitted to the directory${errors.length > 0 ? `; would fail: ${errors.length} issue(s)` : ''})`)

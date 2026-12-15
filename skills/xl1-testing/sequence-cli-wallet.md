@@ -54,7 +54,7 @@ reads, generates, stores, or prints either one.
   user has unlocked the wallet.
 - **[Headless testnet verification](headless-testnet-verification.md)** — you need
   to verify a dApp's chain interactions **in-process** from a Node script using a
-  seed phrase in `.env` and `GatewayBuilder.buildRunner()`. Lighter weight, no CLI.
+  funded test wallet's seed phrase and `GatewayBuilder.buildRunner()`. Lighter weight, no CLI.
 
 They compose: use this approach to fund/operate a Sequence actor, and headless
 testnet verification to assert program behavior.

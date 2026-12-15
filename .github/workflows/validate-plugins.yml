@@ -42,7 +42,11 @@ jobs:
             manifest="$root/plugins/$name/.claude-plugin/plugin.json"
             jq -e --arg n "$name" '.name == $n and .version and .description and .license' "$manifest" > /dev/null \
               || { echo "✗ $manifest is missing name/version/description/license or names another plugin"; exit 1; }
-            for dep in $(jq -r '.dependencies // [] | .[]' "$manifest"); do
+            # The directory refuses plugin.json `dependencies` from organizations
+            # that are not Verified; they live in the marketplace entry instead.
+            jq -e 'has("dependencies") | not' "$manifest" > /dev/null \
+              || { echo "✗ $manifest declares dependencies; declare them in the marketplace entry"; exit 1; }
+            for dep in $(jq -r --arg n "$name" '.plugins[] | select(.name == $n) | .dependencies // [] | .[]' "$root/.claude-plugin/marketplace.json"); do
               jq -e --arg d "$dep" '[.plugins[] | select(.name == $d)] | length == 1' "$root/.claude-plugin/marketplace.json" > /dev/null \
                 || { echo "✗ $name depends on $dep, which the marketplace does not list"; exit 1; }
             done
