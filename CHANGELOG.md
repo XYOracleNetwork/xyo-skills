@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.51](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.50...v1.1.51) (2026-12-15)
+
+
+### Bug Fixes
+
+* name the Claude plugins properly and clear directory refusals ([8d8b321](https://github.com/XYOracleNetwork/xyo-skills/commit/8d8b3213aab3adf1740591d7150e3a30286de453))
+* name the Claude plugins properly and clear directory refusals ([#168](https://github.com/XYOracleNetwork/xyo-skills/issues/168)) ([2fde02b](https://github.com/XYOracleNetwork/xyo-skills/commit/2fde02b3fa98d9df65d50315dee31a597956e934))
+
 ## [1.1.50](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.49...v1.1.50) (2026-12-15)
 
 
