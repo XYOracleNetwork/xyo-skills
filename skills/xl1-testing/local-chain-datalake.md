@@ -141,7 +141,7 @@ Start the Aries fixture with a test-specific `ARIES_HOME`. The command starts a
 managed background daemon and returns after its health check passes:
 
 ```sh
-ARIES_HOME="$PWD/.tmp/aries-e2e" \
+ARIES_HOME="$(pwd)/.tmp/aries-e2e" \
   pnpm exec aries dapp up --port 8801 --backing memory
 ```
 

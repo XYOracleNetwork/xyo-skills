@@ -4,7 +4,7 @@ How to construct an XL1 gateway in a browser — React dApps, plain websites, wo
 
 **Scope:** environment-specific *construction* of a browser-side gateway. Once you have a gateway, the chain reads, transaction methods, and datalake access work the same as in any other environment — see [Gateway](gateway.md) for the API surface and [Gateway](gateway.md) for cross-environment recipes. For browser UX patterns built on top of the gateway (wallet connection UI, display conventions, capability-aware components), see [Browser UX](../xl1-patterns/browser-ux.md).
 
-For the Node / server-side equivalent, see [Node Gateway](gateway-node.md). For backend identity creation (Node services, indexers, CLIs, headless verification scripts), use the canonical seed-phrase pattern in [XL1 Identity & Wallets](identity.md) — `generateXyoBaseWalletFromPhrase` + `derivePath('<index>')` for the account, which goes straight to `GatewayBuilder.account(...)`. The lower-level XYO primitives (`Account.create({ mnemonic })`, `HDWallet.fromPhrase`) in [Identity & Signing](../xyo-knowledge/identity.md) land on account 0 (`m/44'/60'/0'/0/0`), but they root the wallet at that leaf, so they cannot derive the wallet's other accounts — use the XL1 helpers whenever you need an account index.
+For the Node / server-side equivalent, see [Node Gateway](gateway-node.md). For backend identities (Node services, indexers, CLIs, headless verification scripts), see [XL1 Identity & Wallets](identity.md): `generateXyoBaseWalletFromPhrase` + `derivePath('<index>')` gives the account that goes straight to `GatewayBuilder.account(...)`. The lower-level XYO primitives in [Identity & Signing](../xyo-knowledge/identity.md) land on account 0 (`m/44'/60'/0'/0/0`), but they root the wallet at that leaf, so they cannot derive the wallet's other accounts — use the XL1 helpers whenever you need an account index.
 
 **Key npm packages:**
 - `@xyo-network/xl1-browser-system` — Config-driven XL1 provider systems for browser realms (page, worker, service worker, extension background). The integration substrate every browser gateway resolves through.
@@ -268,4 +268,4 @@ Previous generation — do not use in new work:
 - [Browser UX](../xl1-patterns/browser-ux.md) — UX patterns built on top of the gateway
 - [Node Gateway](gateway-node.md) — server-side construction
 - [Shared Test Vectors — `xl1-browser`](vectors.md#xl1-browser-browser-wallet-interface) — authoritative `globalThis.xyo`, `PostMessageRpcTransport`, signer/JWT, retained signing, and permissions test vectors for Chrome, iOS, and Android wallets
-- [Identity & Signing](../xyo-knowledge/identity.md) — `Account`, `HDWallet`, mnemonic / seed-phrase construction
+- [Identity & Signing](../xyo-knowledge/identity.md) — `Account` and `HDWallet` construction
