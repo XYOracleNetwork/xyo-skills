@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { addSiblingNote, assignSkills, CLAUDE_PLUGINS, rewriteCrossPluginLinks } from './marketplace-sync/claude-plugins.mjs'
-import { checkPluginFolder, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
+import { checkPluginFolder, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
 import { isRedirectStub, parseMetadata } from './skill-layers.mjs'
 
 const SKILLS_DIR = fileURLToPath(new URL('../skills', import.meta.url))
@@ -121,4 +121,52 @@ test('checkPluginFolder enforces file types, sizes, LICENSE and README length', 
   for (const pattern of [/run\.js: file type/, /_gitignore: file type/, /icon\.svg: file type/, /big\.md: \d+ bytes/, /hold \d+ bytes together/, /link\.md: symlink/, /no LICENSE/, /README\.md has 2 words/]) {
     assert.match(text, pattern)
   }
+})
+
+test('checkPluginFolder refuses plugin.json dependencies and secret-named variable reads', () => {
+  const readme = Array.from({ length: LIMITS.readmeWords }, () => 'word').join(' ')
+  const base = [
+    { rel: 'LICENSE', bytes: 100 },
+    { rel: 'README.md', bytes: 300 },
+  ]
+  const clean = checkPluginFolder({
+    entries: [...base, { rel: 'skills/s/SKILL.md', bytes: 10, text: 'const id = process.env.XL1_NETWORK\nawait fromPhrase(seedPhrase)' }],
+    readme,
+    manifest: { name: 'p' },
+  })
+  assert.deepEqual(clean.errors, [])
+
+  const bad = checkPluginFolder({
+    entries: [...base, { rel: 'skills/s/a.md', bytes: 10, text: 'x\nconst w = await fromPhrase(process.env.SEED_PHRASE!)\nARIES_HOME="$PWD/.tmp"' }],
+    readme,
+    manifest: { name: 'p', dependencies: ['q'] },
+  })
+  const text = bad.errors.join('\n')
+  assert.match(text, /skills\/s\/a\.md:2: reads `SEED_PHRASE`/)
+  assert.match(text, /skills\/s\/a\.md:3: reads `PWD`/)
+  assert.match(text, /plugin\.json declares `dependencies`/)
+})
+
+test('isSecretName and findSecretReads match credential-like names in every read form', () => {
+  for (const name of ['PWD', 'SEED_PHRASE', 'XL1_SEED_PHRASE', 'seedPhrase', 'API_KEY', 'apiKey', 'privateKey', 'GH_TOKEN', 'XL1_MNEMONIC']) {
+    assert.equal(isSecretName(name), true, name)
+  }
+  for (const name of ['PORT', 'HOME', 'XL1_NETWORK', 'VITE_API_URL', 'INDEXER_FLOOR_BLOCK', 'id', 'keyId']) {
+    assert.equal(isSecretName(name), false, name)
+  }
+  const reads = findSecretReads([
+    'process.env["API_KEY"]',
+    'import.meta.env.VITE_SECRET',
+    'os.getenv("DB_PASSWORD")',
+    'Deno.env.get("TOKEN")',
+    'curl -H "Authorization: Bearer ${GH_TOKEN}"',
+    'costs $5 and uses $HOME',
+  ].join('\n'))
+  assert.deepEqual(reads, [
+    { line: 1, name: 'API_KEY' },
+    { line: 2, name: 'VITE_SECRET' },
+    { line: 3, name: 'DB_PASSWORD' },
+    { line: 4, name: 'TOKEN' },
+    { line: 5, name: 'GH_TOKEN' },
+  ])
 })

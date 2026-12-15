@@ -22,7 +22,12 @@ const CODEX_MARKETPLACE_REPO = 'XYOracleNetwork/xyo-codex-plugin';
 const MANAGED_PATHS = ['.claude-plugin', 'plugins', 'skills', 'assets', 'LICENSE', 'README.md'];
 const ICON_PATH = '.claude-plugin/icon.png';
 
-function marketplaceEntry(metadata, { name, description, keywords, source }) {
+// Plugin dependencies go in the marketplace entry, never in plugin.json: the
+// plugin directory refuses a plugin.json that declares `dependencies` from an
+// organization that is not Verified, and it reads only the plugin folder.
+// Claude Code resolves the entry's `dependencies` when installing from this
+// marketplace, so `/plugin install <name>@xyo-skills` still pulls them in.
+function marketplaceEntry(metadata, { name, description, keywords, source, dependencies = [] }) {
   return {
     name,
     description,
@@ -32,6 +37,7 @@ function marketplaceEntry(metadata, { name, description, keywords, source }) {
     category: metadata.category.slug,
     tags: keywords,
     keywords,
+    ...(dependencies.length > 0 ? { dependencies } : {}),
   };
 }
 
@@ -47,7 +53,7 @@ function marketplaceManifest(metadata, plugins) {
   };
 }
 
-function pluginManifest(metadata, { name, description, keywords, dependencies = [], icon = false }) {
+function pluginManifest(metadata, { name, description, keywords, icon = false }) {
   return {
     name,
     version: metadata.version,
@@ -57,7 +63,6 @@ function pluginManifest(metadata, { name, description, keywords, dependencies = 
     repository: metadata.repository,
     license: metadata.license,
     keywords,
-    ...(dependencies.length > 0 ? { dependencies } : {}),
     ...(icon ? { icon: `./${ICON_PATH}` } : {}),
   };
 }
@@ -119,7 +124,7 @@ function pluginReadme(metadata, plugin, describe) {
   const lines = [`# ${plugin.name}`, '', plugin.description, ''];
   if (plugin.bundle) {
     lines.push(
-      'This plugin ships no skills of its own. Installing it installs every plugin in the XYO skill set:',
+      'This plugin ships no skills of its own. Installing it from this marketplace installs every plugin in the XYO skill set:',
       '',
       ...plugin.dependencies.map((dep) => `- \`${dep}\` — ${describe(dep)}`),
       '',
@@ -128,7 +133,7 @@ function pluginReadme(metadata, plugin, describe) {
     lines.push('## Skills', '', ...plugin.skills.map((skill) => `- \`${skill}\``), '');
     if (plugin.dependencies.length > 0) {
       lines.push(
-        `Its skills link to skills in ${plugin.dependencies.map((dep) => `\`${dep}\``).join(' and ')}, so installing this plugin installs ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} too.`,
+        `Its skills link to skills in ${plugin.dependencies.map((dep) => `\`${dep}\``).join(' and ')}, so installing this plugin from this marketplace installs ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} too. Its links into ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} point at the source repo on GitHub, so they still work when this plugin is installed on its own.`,
         '',
       );
     }

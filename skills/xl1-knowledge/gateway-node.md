@@ -62,7 +62,7 @@ This is the right path for: chain walks, indexers, archival jobs, dashboards, ET
 
 ### Write-capable gateway (runner)
 
-`.buildRunner()` needs a signing origin. The seed-phrase derivation from [Identity & Wallets](identity.md) returns an `AccountInstance` — hand it straight to `.account()`.
+`.buildRunner()` needs a signing origin. The seed-phrase derivation from [Identity & Wallets](identity.md) returns an `AccountInstance` — hand it straight to `.account()`. In the examples, `seedPhrase` is a string the caller supplies; never hard-code, commit or log it.
 
 ```ts
 import {
@@ -74,7 +74,7 @@ const id = 'sequence'
 const network = DefaultNetworks.find((n) => n.id === id)
 if (!network) throw new Error(`Unknown network "${id}"`)
 
-const baseWallet = await generateXyoBaseWalletFromPhrase(process.env.SEED_PHRASE!)
+const baseWallet = await generateXyoBaseWalletFromPhrase(seedPhrase)
 const account = await baseWallet.derivePath('0')
 const lakeUrl = NetworkDataLakeUrls[id]
 const dataLake = await createRestDataLakeRunner(lakeUrl)
@@ -209,10 +209,11 @@ import {
 
 let sessionPromise: Promise<GatewaySession<XyoGatewayRunner>> | undefined
 
-function getSession(): Promise<GatewaySession<XyoGatewayRunner>> {
+// Call once at startup with the seed phrase the process was given.
+export function startGateway(seedPhrase: string): Promise<GatewaySession<XyoGatewayRunner>> {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      const baseWallet = await generateXyoBaseWalletFromPhrase(process.env.SEED_PHRASE!)
+      const baseWallet = await generateXyoBaseWalletFromPhrase(seedPhrase)
       const account = await baseWallet.derivePath('0')
       return await new GatewayBuilder()
         .name('sequence')
@@ -232,7 +233,8 @@ function getSession(): Promise<GatewaySession<XyoGatewayRunner>> {
 }
 
 export async function getGateway(): Promise<XyoGatewayRunner> {
-  return (await getSession()).gateway
+  if (!sessionPromise) throw new Error('call startGateway() first')
+  return (await sessionPromise).gateway
 }
 
 export async function stopGateway(): Promise<void> {
@@ -240,7 +242,7 @@ export async function stopGateway(): Promise<void> {
 }
 ```
 
-Cache the **promise**, not the resolved value, so concurrent first callers share one construction. Call `stopGateway()` from the process's shutdown handler (`SIGTERM`, test `afterAll`).
+Cache the **promise**, not the resolved value, so concurrent first callers share one construction. Call `startGateway()` once at startup and `stopGateway()` from the process's shutdown handler (`SIGTERM`, test `afterAll`).
 
 ---
 
