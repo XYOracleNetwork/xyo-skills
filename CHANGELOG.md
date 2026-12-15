@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.49](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.48...v1.1.49) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep plugin dependencies and credential reads out of directory plugins ([d93b1ff](https://github.com/XYOracleNetwork/xyo-skills/commit/d93b1ffce50547e018f46aa5665c82223799ccd8))
+* keep plugin dependencies and credential reads out of directory plugins ([#160](https://github.com/XYOracleNetwork/xyo-skills/issues/160)) ([35d4d9c](https://github.com/XYOracleNetwork/xyo-skills/commit/35d4d9c319b47813de26f925717ef312703955ff))
+
 ## [1.1.48](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.47...v1.1.48) (2026-12-14)
 
 
