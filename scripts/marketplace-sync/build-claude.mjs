@@ -241,7 +241,8 @@ async function renderSplit({ source, out, metadata }) {
       { from: 'LICENSE', to: path.join(dir, 'LICENSE') },
       ...plugin.skills.map((skill) => ({ from: path.join('skills', skill), to: path.join(dir, 'skills', skill) })),
     ]);
-    if (icon) await copyStaticTree(source, out, [{ from: metadata.squareIcon, to: path.join(dir, ICON_PATH) }]);
+    const shipsIcon = Boolean(icon) && plugin.icon !== false;
+    if (shipsIcon) await copyStaticTree(source, out, [{ from: metadata.squareIcon, to: path.join(dir, ICON_PATH) }]);
 
     for (const skill of plugin.skills) {
       const references = [];
@@ -258,7 +259,7 @@ async function renderSplit({ source, out, metadata }) {
       await fs.writeFile(router, addReferenceNote({ content: routerContent, references: mergeReferences(references) }));
     }
 
-    await writeJson(path.join(out, dir, '.claude-plugin/plugin.json'), pluginManifest(metadata, { ...plugin, icon: Boolean(icon) }));
+    await writeJson(path.join(out, dir, '.claude-plugin/plugin.json'), pluginManifest(metadata, { ...plugin, icon: shipsIcon }));
     await fs.writeFile(path.join(out, dir, 'README.md'), pluginReadme(metadata, plugin, describe));
     manifests.push(`${dir}/.claude-plugin/plugin.json`);
   }
