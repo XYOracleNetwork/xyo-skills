@@ -26,6 +26,7 @@ import { locateLinks, maskCode, parseLinkTarget } from '../markdown-links.mjs'
  * `name` and shows "Xl1 Patterns", so every plugin sets it, with XYO and XL1 in
  * capitals. The bundle takes its display name from metadata.json. `name` is the
  * install ID: it stays lowercase and must never change.
+ * `icon: false` leaves the icon out of a plugin.
  */
 export const CLAUDE_PLUGINS = [
   {
@@ -48,6 +49,10 @@ export const CLAUDE_PLUGINS = [
     name: 'xl1-patterns',
     displayName: 'XL1 Patterns',
     directory: true,
+    // The directory refuses this plugin for its icon, saying that some text
+    // names an image or points to the icon, without saying which. With no image
+    // in the plugin the rule cannot apply.
+    icon: false,
     skills: ['xl1-patterns'],
     dependencies: ['xyo-xl1-knowledge'],
     description: 'Prescriptive design patterns for XL1 dApps: multi-party architecture principles, wallet connection, chain data indexing, commit-reveal, in-page datalakes, prediction markets, atomic exchange, inscriptions, fungible tokens, Statement Graph and Event Kit wakes.',
