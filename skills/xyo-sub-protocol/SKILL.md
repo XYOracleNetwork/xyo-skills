@@ -6,7 +6,7 @@ description: >-
   a worked example, and implementation package boundaries. A specification-only
   draft and Statement Graph, an implemented protocol, illustrate both stages.
 metadata:
-  version: 1.1.51 # x-release-please-version
+  version: 1.1.52 # x-release-please-version
   layer: 10
 ---
 
