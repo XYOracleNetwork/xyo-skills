@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.52](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.51...v1.1.52) (2026-12-16)
+
+
+### Bug Fixes
+
+* ship the XL1 Patterns Claude plugin without its icon ([e5b5053](https://github.com/XYOracleNetwork/xyo-skills/commit/e5b5053730507502378b265f359a975bdd036d98))
+* ship the XL1 Patterns Claude plugin without its icon ([#172](https://github.com/XYOracleNetwork/xyo-skills/issues/172)) ([dd149f5](https://github.com/XYOracleNetwork/xyo-skills/commit/dd149f5b7f571863899b2b6ff0c3b631e4a641b3))
+
 ## [1.1.51](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.50...v1.1.51) (2026-12-15)
 
 
