@@ -2,7 +2,7 @@
 name: xl1-knowledge
 description: XL1 blockchain development (XYO Layer One). Covers the XL1 chain, datalakes, gateway (generic, browser, and Node — including FinalizedBlockStream), published indexes (payload locators by schema, slash, producer licenses), website integration via @xyo-network/xl1-browser-system and the REST-over-RPC transport rule, identity, shared XL1 protocol/client/browser-wallet test vectors (vectors.protocol.xl1.network), and pointers to application substrates (Statement Graph, dapp-kit). Activates when building on XL1, integrating XL1 into a website, verifying XL1 SDK or mobile/browser wallet compatibility against shared test vectors, working with @xyo-network/xl1-* packages, or developing blockchain-backed applications.
 metadata:
-  version: 1.1.51 # x-release-please-version
+  version: 1.1.52 # x-release-please-version
   layer: 4
 ---
 
