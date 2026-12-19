@@ -1,0 +1,42 @@
+name: Validate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate skills and plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
+      - name: Test validator scripts
+        run: node --test scripts/*.test.mjs
+
+      - name: Validate skills and schema examples
+        run: node scripts/validate-skills.mjs skills
+
+      - name: Render marketplace trees
+        run: |
+          node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude
+          node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude-combined --combined
+          node scripts/marketplace-sync/build-claude.mjs --out /tmp/render/claude-sunset --sunset
+          node scripts/marketplace-sync/build-codex.mjs --out /tmp/render/codex
