@@ -27,6 +27,8 @@ import { locateLinks, maskCode, parseLinkTarget } from '../markdown-links.mjs'
  * capitals. The bundle takes its display name from metadata.json. `name` is the
  * install ID: it stays lowercase and must never change.
  * `icon: false` leaves the icon out of a plugin.
+ * `disclosure` is added to a submitted plugin's README: what its skills show
+ * Claude doing beyond reading, as the directory asks a README to say.
  */
 export const CLAUDE_PLUGINS = [
   {
@@ -34,7 +36,7 @@ export const CLAUDE_PLUGINS = [
     bundle: true,
     directory: false,
     skills: [],
-    dependencies: ['xyo-xl1-knowledge', 'xl1-patterns', 'xl1-dapp-workflow', 'xl1-scaffold'],
+    dependencies: ['xyo-xl1-knowledge', 'xl1-data-patterns', 'xl1-patterns', 'xl1-dapp-workflow', 'xl1-scaffold'],
   },
   {
     name: 'xyo-xl1-knowledge',
@@ -42,8 +44,21 @@ export const CLAUDE_PLUGINS = [
     directory: true,
     skills: ['xyo-knowledge', 'xl1-knowledge'],
     dependencies: [],
+    disclosure: 'Its code examples show how your own app reads XL1 chain data and submits transactions through the public XYO network endpoints the skills name. Network addresses and test vectors in it are reference data, not instructions.',
     description: 'XYO protocol and XL1 blockchain knowledge: payloads, bound witnesses, schemas, modules, accounts and protocol test vectors, plus the XL1 chain, gateway (generic, browser and Node), FinalizedBlockStream, datalakes, published indexes, identity and the browser wallet.',
     keywords: ['xyo', 'xl1', 'blockchain', 'payloads', 'bound-witness', 'gateway', 'datalakes'],
+  },
+  {
+    name: 'xl1-data-patterns',
+    displayName: 'XL1 Data Patterns',
+    directory: true,
+    // Like xl1-patterns, which held these skills until the directory's scan
+    // ran out of room for its text: no icon, so the image rule cannot apply.
+    icon: false,
+    skills: ['xl1-data-patterns'],
+    dependencies: ['xyo-xl1-knowledge'],
+    description: 'Prescriptive patterns for XL1 chain data: indexing application data (protocol rules, browser reads and indexer services), the inscription substrate for owned, transferable artifacts, Statement Graph relationship claims and Event Kit authenticated wakes.',
+    keywords: ['xl1', 'indexing', 'inscriptions', 'statement-graph', 'event-kit', 'wakes'],
   },
   {
     name: 'xl1-patterns',
@@ -54,16 +69,17 @@ export const CLAUDE_PLUGINS = [
     // in the plugin the rule cannot apply.
     icon: false,
     skills: ['xl1-patterns'],
-    dependencies: ['xyo-xl1-knowledge'],
-    description: 'Prescriptive design patterns for XL1 dApps: multi-party architecture principles, wallet connection, chain data indexing, commit-reveal, in-page datalakes, prediction markets, atomic exchange, inscriptions, fungible tokens, Statement Graph and Event Kit wakes.',
-    keywords: ['xl1', 'dapp', 'design-patterns', 'commit-reveal', 'indexing', 'statement-graph'],
+    dependencies: ['xyo-xl1-knowledge', 'xl1-data-patterns'],
+    description: 'Prescriptive design patterns for XL1 dApps: multi-party architecture principles, browser UX and wallet connection, browser-to-service wiring, commit-reveal, in-page datalakes, prediction markets, atomic exchange and fungible tokens.',
+    keywords: ['xl1', 'dapp', 'design-patterns', 'commit-reveal', 'wallet', 'tokens'],
   },
   {
     name: 'xl1-dapp-workflow',
     displayName: 'XL1 dApp Workflow',
     directory: true,
     skills: ['xl1-build', 'xl1-dapp-kit', 'xl1-testing', 'xyo-sub-protocol'],
-    dependencies: ['xyo-xl1-knowledge', 'xl1-patterns'],
+    disclosure: 'Its testing skills show commands that Claude can run in your project with your permission: adding the published XYO and Aries Tools npm packages they name as development dependencies, starting a local XL1 chain, and sending transactions on the Sequence testnet from a test wallet that you create and unlock yourself. They stay off mainnet unless you explicitly choose it for a run.',
+    dependencies: ['xyo-xl1-knowledge', 'xl1-data-patterns', 'xl1-patterns'],
     description: 'The XL1 dApp workflow: a planning wizard that turns a vague request into a spec, headless dApp contracts with @xyo-network/dapp-kit, testing against local chains and the Sequence testnet with a dApp Definition of Done, and the structure of XYO sub-protocol repositories.',
     keywords: ['xl1', 'dapp', 'dapp-kit', 'testing', 'planning', 'sub-protocol'],
   },
@@ -189,19 +205,17 @@ export function mergeReferences(maps) {
 
 /**
  * Inserts a note under a router's `# ` title saying what the plain references
- * mean and which plugin ships each skill. It must never send the reader to a
- * URL: the plugin directory refuses skills that fetch their instructions.
+ * mean. It must never send the reader to a URL, because the plugin directory
+ * refuses skills that fetch their instructions, and it names no plugin, because
+ * the directory holds for a person's approval a plugin that has Claude or the
+ * user install another one.
  */
 export function addReferenceNote({ content, references }) {
-  const shipped = [...references].filter(([, skills]) => skills.length > 0)
-  if (shipped.length === 0) return content
-  const list = shipped.map(([plugin, skills]) => {
-    const names = skills.map((skill) => `\`${skill}\``).join(', ')
-    return skills.length === 1 && skills[0] === plugin ? names : `${names} (plugin \`${plugin}\`)`
-  }).join('; ')
+  const skills = [...new Set([...references.values()].flat())].sort()
+  if (skills.length === 0) return content
   const note = [
-    `> **Other skills.** A reference such as \`<skill>/<file>.md#<heading>\` names a file in another installed skill. This skill refers to ${list}.`,
-    '> If one of them is not installed, say so, name the plugin that ships it, and continue with what is here.',
+    `> **Other skills.** A reference such as \`<skill>/<file>.md#<heading>\` names a file in another skill. This skill refers to ${skills.map((skill) => `\`${skill}\``).join(', ')}.`,
+    '> If one of them is not available, say which reference you could not follow and continue with what is here.',
   ].join('\n')
   const lines = content.split('\n')
   const title = lines.findIndex((line) => line.startsWith('# '))

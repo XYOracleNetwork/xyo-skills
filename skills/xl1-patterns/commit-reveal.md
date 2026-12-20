@@ -409,7 +409,7 @@ if (!commit || !reveal) throw new Error('Commit or reveal payload not found')
 const isValid = await verifyReveal(commit, signerOf(commitTx), reveal, signerOf(revealTx))
 ```
 
-An indexer walking blocks reads the same `from` off each `TransactionBoundWitness` (see [Chain Data Indexing — Via Block Walk](chain-data-indexing-protocol.md#via-block-walk--schema-discovery-from-the-chain)). Keep each hash paired with its own transaction's signer — **not** a `hash → signer` map. A copied commitment or replayed reveal is a byte-identical payload, so the same hash arrives in several transactions, and a map lets the copycat's transaction overwrite the honest signer:
+An indexer walking blocks reads the same `from` off each `TransactionBoundWitness` (see [Chain Data Indexing — Via Block Walk](../xl1-data-patterns/chain-data-indexing-protocol.md#via-block-walk--schema-discovery-from-the-chain)). Keep each hash paired with its own transaction's signer — **not** a `hash → signer` map. A copied commitment or replayed reveal is a byte-identical payload, so the same hash arrives in several transactions, and a map lets the copycat's transaction overwrite the honest signer:
 
 ```ts
 import type { Hash } from '@ariestools/sdk'

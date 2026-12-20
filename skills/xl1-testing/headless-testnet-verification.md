@@ -159,7 +159,7 @@ The script in the previous section proves the chain accepted the transaction and
 After `confirmSubmittedTransaction` returns, two watermarks must **both** advance past the tx's block before the service is expected to surface the data:
 
 1. **Chain availability gate** — `viewer.finalization.headNumber() >= blockContaining(txHash)`. The data is finalized on chain.
-2. **Indexer progress gate** — `indexer.lastIndexedBlock >= blockContaining(txHash)`. The indexer has walked past that block. Read this from the indexer's [progress endpoint](../xl1-patterns/chain-data-indexing-service.md#progress-endpoint).
+2. **Indexer progress gate** — `indexer.lastIndexedBlock >= blockContaining(txHash)`. The indexer has walked past that block. Read this from the indexer's [progress endpoint](../xl1-data-patterns/chain-data-indexing-service.md#progress-endpoint).
 
 Once both gates pass, hit the application surface (e.g., `GET /api/games/:id`). If it returns the expected state, verification passes. If it doesn't, the indexer is **buggy, not behind** — and the verify script must fail loudly.
 
@@ -195,7 +195,7 @@ The 5-minute budget mirrors `confirmSubmittedTransaction`'s Sequence-tuned shape
 
 ### What this requires of the indexer
 
-The two-gate poll only works if the indexer service exposes `lastIndexedBlock` programmatically. Every indexer service must expose a [progress endpoint](../xl1-patterns/chain-data-indexing-service.md#progress-endpoint) — that requirement is not a debugging affordance, it is part of the indexer service contract. Without it, the verify script cannot distinguish "indexer still working" from "indexer broken," and the agent will fall back to rationalizing the empty result as network slowness.
+The two-gate poll only works if the indexer service exposes `lastIndexedBlock` programmatically. Every indexer service must expose a [progress endpoint](../xl1-data-patterns/chain-data-indexing-service.md#progress-endpoint) — that requirement is not a debugging affordance, it is part of the indexer service contract. Without it, the verify script cannot distinguish "indexer still working" from "indexer broken," and the agent will fall back to rationalizing the empty result as network slowness.
 
 ---
 

@@ -16,7 +16,7 @@ description: >-
   xl1-scaffold React+service apps — does not replace gateway/chain knowledge.
 metadata:
   version: 1.1.52 # x-release-please-version
-  layer: 6
+  layer: 7
 ---
 
 # XL1 dApp Kit
@@ -33,10 +33,10 @@ This skill teaches the `@xyo-network/dapp-kit*` application-contract layer. It s
 
 ## Skill layers
 
-This is **Layer 6** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 7** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
-- **Builds on:** [xl1-patterns](../xl1-patterns/SKILL.md) (5) — architecture principles, indexing, statement graph, wakes; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — chain, gateway, datalakes, identity; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) — payloads, bound witnesses, schemas; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — build tooling and coding conventions
-- **Hands off to:** [xl1-testing](../xl1-testing/SKILL.md) (7) — to verify a dapp-kit app (dapp-kit vitest `local-xl1`, the local dapp-kit stack, Sequence) and to walk the dApp Definition of Done before reporting it complete; [xl1-scaffold](../xl1-scaffold/SKILL.md) (8) — when starting a new project as a classic React+service app instead
+- **Builds on:** [xl1-patterns](../xl1-patterns/SKILL.md) (6) — architecture principles; [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) — indexing, Statement Graph, wakes; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — chain, gateway, datalakes, identity; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) — payloads, bound witnesses, schemas; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — build tooling and coding conventions
+- **Hands off to:** [xl1-testing](../xl1-testing/SKILL.md) (8) — to verify a dapp-kit app (dapp-kit vitest `local-xl1`, the local dapp-kit stack, Sequence) and to walk the dApp Definition of Done before reporting it complete; [xl1-scaffold](../xl1-scaffold/SKILL.md) (9) — when starting a new project as a classic React+service app instead
 
 ## Table of Contents
 
@@ -56,7 +56,7 @@ Staged XL1 effects and their exact stage names, effect journals, prepared sideca
 Typed command/query/status/admin frames over WebSocket / MessagePort, the frame kinds, consistency evidence, and the fixed `/_xl1/*` paths — not “REST as the protocol.”
 
 ### [Events and wakes](events-and-wakes.md)
-Event Kit wakes vs dapp-kit durable events vs subscription cursors. Detail for JWT/grants: [Authenticated Wake Delivery](../xl1-patterns/authenticated-wake-delivery.md).
+Event Kit wakes vs dapp-kit durable events vs subscription cursors. Detail for JWT/grants: [Authenticated Wake Delivery](../xl1-data-patterns/authenticated-wake-delivery.md).
 
 ### [Hosting and targets](hosting.md)
 Node vs browser hosts, deployable things, deployment branch naming and automatic delivery, Vercel/Cloudflare composition and the optional `xl1-dapp-vercel` CLI, schema-only Kubernetes/Proxmox target plans, fail-closed policies.

@@ -7,7 +7,7 @@ description: >-
   draft and Statement Graph, an implemented protocol, illustrate both stages.
 metadata:
   version: 1.1.52 # x-release-please-version
-  layer: 10
+  layer: 11
 ---
 
 # XYO sub-protocols on XL1

@@ -3,7 +3,7 @@ name: xl1-build
 description: Interactive planning wizard for new XL1 dApps. Refines a vague or exploratory build request into a concrete spec (archetype, patterns, network, multi-party roles, runtime, headless verification) before any scaffolding runs. Activates when the user wants to build, design, or plan something on XL1 but hasn't fully specified what — phrases like "I want to build something on XL1", "help me design a dApp", "what could I build", or any "build me X on XL1" prompt where X is under-specified. Do NOT activate when the user has already given a concrete, complete spec (e.g., names the archetype, the patterns, the network) — defer directly to [xl1-scaffold](../xl1-scaffold/SKILL.md) in that case.
 metadata:
   version: 1.1.52 # x-release-please-version
-  layer: 9
+  layer: 10
 ---
 
 # XL1 Build Wizard
@@ -16,9 +16,9 @@ Run this skill **before** the scaffold, not in parallel with it. The deliverable
 
 ## Skill layers
 
-This is **Layer 9** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 10** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
-- **Builds on:** [xl1-scaffold](../xl1-scaffold/SKILL.md) (8), which executes the confirmed plan; [xl1-testing](../xl1-testing/SKILL.md) (7) for headless verification and the dApp Definition of Done; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (6) for the headless-runtime option; [xl1-patterns](../xl1-patterns/SKILL.md) (5) for archetype patterns and architecture principles; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) and [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) for concept questions the wizard does not answer; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2)
+- **Builds on:** [xl1-scaffold](../xl1-scaffold/SKILL.md) (9), which executes the confirmed plan; [xl1-testing](../xl1-testing/SKILL.md) (8) for headless verification and the dApp Definition of Done; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (7) for the headless-runtime option; [xl1-patterns](../xl1-patterns/SKILL.md) (6) for archetype patterns and architecture principles; [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) for indexing and data substrates; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) and [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) for concept questions the wizard does not answer; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2)
 - **Hands off to:** none — the top of the stack
 
 ## When this skill activates
@@ -49,12 +49,12 @@ Ask **one** `AskUserQuestion` round with the archetype options below. Pick the 3
 
 | Archetype | Trigger phrases | Primary patterns |
 |---|---|---|
-| **Hidden-move multi-party game** | "rock paper scissors", "sealed bid", "simultaneous reveal", any game where seeing the opponent first would be unfair | [commit-reveal](../xl1-patterns/commit-reveal.md), [chain-data-indexing-service](../xl1-patterns/chain-data-indexing-service.md), [in-page-datalakes](../xl1-patterns/in-page-datalakes.md) |
+| **Hidden-move multi-party game** | "rock paper scissors", "sealed bid", "simultaneous reveal", any game where seeing the opponent first would be unfair | [commit-reveal](../xl1-patterns/commit-reveal.md), [chain-data-indexing-service](../xl1-data-patterns/chain-data-indexing-service.md), [in-page-datalakes](../xl1-patterns/in-page-datalakes.md) |
 | **Prediction market / betting** | "prediction market", "betting on an outcome", "settle when X happens" | [commit-reveal-prediction-markets](../xl1-patterns/commit-reveal-prediction-markets.md) |
 | **Atomic exchange / escrow / swap** | "swap", "trade", "escrow", "neither party gets anything unless both commit" | [atomic-exchange](../xl1-patterns/atomic-exchange.md) |
-| **Fungible token (XRC-20-style)** | "token", "ticker", "mint cap", "transferable balances" | [fungible-tokens](../xl1-patterns/fungible-tokens.md), [inscription-substrate](../xl1-patterns/inscription-substrate.md) |
-| **Inscription / NFT-like / collectible** | "ordinals", "NFT", "transferable owned objects", "on-chain artifact" | [inscription-substrate](../xl1-patterns/inscription-substrate.md) |
-| **Indexer / dashboard / history browser** | "leaderboard", "browse past X", "search across blocks", read-only viewer | [chain-data-indexing-service](../xl1-patterns/chain-data-indexing-service.md), [in-page-datalakes](../xl1-patterns/in-page-datalakes.md) |
+| **Fungible token (XRC-20-style)** | "token", "ticker", "mint cap", "transferable balances" | [fungible-tokens](../xl1-patterns/fungible-tokens.md), [inscription-substrate](../xl1-data-patterns/inscription-substrate.md) |
+| **Inscription / NFT-like / collectible** | "ordinals", "NFT", "transferable owned objects", "on-chain artifact" | [inscription-substrate](../xl1-data-patterns/inscription-substrate.md) |
+| **Indexer / dashboard / history browser** | "leaderboard", "browse past X", "search across blocks", read-only viewer | [chain-data-indexing-service](../xl1-data-patterns/chain-data-indexing-service.md), [in-page-datalakes](../xl1-patterns/in-page-datalakes.md) |
 | **Wallet utility / one-shot interaction** | "send X to Y", "balance dashboard", "one-click contract call" | None beyond [browser-ux](../xl1-patterns/browser-ux.md) |
 | **Custom / not listed** | Anything else | Capture free-form description; reason from primitives |
 

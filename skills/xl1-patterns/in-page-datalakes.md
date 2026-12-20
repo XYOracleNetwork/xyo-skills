@@ -6,7 +6,7 @@ Read this pattern when your React dApp needs to access chain data or the datalak
 - [Browser Gateway](../xl1-knowledge/gateway-browser.md) — `InPageGatewaysProvider`, `WalletGatewayProvider`, `GatewayProvider`, `useProvidedGateway()`, and the REST-over-RPC transport rule
 - [Datalakes](../xl1-knowledge/datalakes.md) — DataLakeViewer reads by hash (`get(hashes)`), REST datalake endpoints
 - [Gateway](../xl1-knowledge/gateway.md) — networks, viewer API, transports
-- [Chain Data Indexing](chain-data-indexing-protocol.md) — schema-based querying and polling patterns
+- [Chain Data Indexing](../xl1-data-patterns/chain-data-indexing-protocol.md) — schema-based querying and polling patterns
 
 ---
 
@@ -26,7 +26,7 @@ The standard XL1 React setup routes all chain access through the wallet gateway 
 
 **In-page gateways** solve this by providing a read-only gateway that connects directly to the XL1 network, independent of the wallet extension. Each one is an `@xyo-network/xl1-browser-system` session that `InPageGatewaysProvider` launches and owns — you configure it through provider props rather than launching it yourself.
 
-The in-page gateway does not mean the browser walks the chain to build those pages. A history page and a leaderboard are derived from every player's games, so the companion service indexes them once and the browser fetches the result from `/api/*` — no wallet and no gateway needed. The in-page gateway covers the bounded chain reads around them — a transaction, a block, the finalized head — and the dApp's datalake viewer returns one game's off-chain payloads by hash. See [Chain Data Indexing — Client § When Browser Indexing Is Wrong](chain-data-indexing-client.md#when-browser-indexing-is-wrong).
+The in-page gateway does not mean the browser walks the chain to build those pages. A history page and a leaderboard are derived from every player's games, so the companion service indexes them once and the browser fetches the result from `/api/*` — no wallet and no gateway needed. The in-page gateway covers the bounded chain reads around them — a transaction, a block, the finalized head — and the dApp's datalake viewer returns one game's off-chain payloads by hash. See [Chain Data Indexing — Client § When Browser Indexing Is Wrong](../xl1-data-patterns/chain-data-indexing-client.md#when-browser-indexing-is-wrong).
 
 ---
 
@@ -193,7 +193,7 @@ function GameHistory() {
 }
 ```
 
-The service builds `/api/games` in its sync loop, using the two-step block walk from `INDEXER_FLOOR_BLOCK` — see [Chain Data Indexing — Service](chain-data-indexing-service.md). Have each `GameSummary` carry a locator (the `txHash` of the transaction that recorded the result) so the page can check any entry against the chain with constant-cost reads — see [Querying the In-Page Datalake](#querying-the-in-page-datalake).
+The service builds `/api/games` in its sync loop, using the two-step block walk from `INDEXER_FLOOR_BLOCK` — see [Chain Data Indexing — Service](../xl1-data-patterns/chain-data-indexing-service.md). Have each `GameSummary` carry a locator (the `txHash` of the transaction that recorded the result) so the page can check any entry against the chain with constant-cost reads — see [Querying the In-Page Datalake](#querying-the-in-page-datalake).
 
 ### Checking Gateway Capability
 
@@ -264,7 +264,7 @@ function GameReceipt({ txHash }: { txHash: Hash }) {
 }
 ```
 
-When you already hold payload hashes, `datalakeViewer.get(hashes)` is the single read; filter the result with the Zod-factory guard (`isResultPayload`). `viewer.block.payloadsByHash(hashes)` is not a substitute — it reads only the gateway's own store, which holds on-chain payloads, not off-chain bodies. `viewer.finalization.headNumber()` is constant-cost too — pair it with the service's `/api/indexer/status` ([Progress Endpoint](chain-data-indexing-service.md#progress-endpoint)) to show how far the index trails the chain.
+When you already hold payload hashes, `datalakeViewer.get(hashes)` is the single read; filter the result with the Zod-factory guard (`isResultPayload`). `viewer.block.payloadsByHash(hashes)` is not a substitute — it reads only the gateway's own store, which holds on-chain payloads, not off-chain bodies. `viewer.finalization.headNumber()` is constant-cost too — pair it with the service's `/api/indexer/status` ([Progress Endpoint](../xl1-data-patterns/chain-data-indexing-service.md#progress-endpoint)) to show how far the index trails the chain.
 
 A leaderboard follows the same rule as history: the tally is derived state, so the service computes it as it indexes and the browser fetches it:
 
@@ -293,7 +293,7 @@ function Leaderboard() {
 }
 ```
 
-**Prototype-only stand-in.** Before the service exists, a browser walk can fill in for `/api/*` — the two-step scan, bounded below at `VITE_INDEXER_FLOOR_BLOCK` (see [Chain Data Indexing — Client § Recency-Biased Reads](chain-data-indexing-client.md#recency-biased-reads--walking-backward-from-head)). Replace it with the service fetch before declaring the work done.
+**Prototype-only stand-in.** Before the service exists, a browser walk can fill in for `/api/*` — the two-step scan, bounded below at `VITE_INDEXER_FLOOR_BLOCK` (see [Chain Data Indexing — Client § Recency-Biased Reads](../xl1-data-patterns/chain-data-indexing-client.md#recency-biased-reads--walking-backward-from-head)). Replace it with the service fetch before declaring the work done.
 
 ---
 
@@ -486,6 +486,6 @@ Hashes and addresses surface throughout in-page datalake views (game IDs, player
 | Component needs to submit a chain transaction? | Require a granted account (lifted from `ConnectAccountsStack`'s `onAccountsChanged`) **and** `'addPayloadsToChain' in defaultGateway` — the runner check alone only proves the extension is installed |
 | Does the wallet's datalake cover the dApp's needs? | **Don't assume so.** The wallet and dApp are independent datalake clients. They may point to the same, different, or no endpoints. Always write to the dApp's datalake explicitly. |
 | Display data to unauthenticated users? | Place read components outside the wallet connection gate |
-| Need to poll for updates? | Derived views: re-fetch the service's `/api/*` route. Ephemeral, single-user reads: the polling pattern from [Chain Data Indexing](chain-data-indexing-protocol.md) — works with in-page gateway |
+| Need to poll for updates? | Derived views: re-fetch the service's `/api/*` route. Ephemeral, single-user reads: the polling pattern from [Chain Data Indexing](../xl1-data-patterns/chain-data-indexing-protocol.md) — works with in-page gateway |
 | Which network for development? | Use Sequence (beta) — live chain, no real tokens. See [Gateway](../xl1-knowledge/gateway.md) |
 | Which in-page transport? | `transport="rest"`. It is not the prop's default, so pass it explicitly. Reach for `'rpc'` only when the deployment publishes no static layout, or a read must observe unfinalized state |

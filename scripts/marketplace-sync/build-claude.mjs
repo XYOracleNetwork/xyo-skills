@@ -127,6 +127,8 @@ async function listSkillMarkdown(skillDir) {
   return files.sort();
 }
 
+const DIRECTORY_DISCLOSURE = 'This plugin holds skills only: Markdown instructions with code examples, which Claude reads when a task needs them. It has no scripts, hooks, slash commands, agents or MCP servers of its own.';
+
 function pluginReadme(metadata, plugin, describe) {
   const lines = [`# ${plugin.displayName}`, '', plugin.description, ''];
   if (plugin.bundle) {
@@ -138,25 +140,38 @@ function pluginReadme(metadata, plugin, describe) {
     );
   } else {
     lines.push('## Skills', '', ...plugin.skills.map((skill) => `- \`${skill}\``), '');
-    if (plugin.dependencies.length > 0) {
+    if (plugin.directory) {
+      // The directory asks a README to say everything the plugin runs, sends
+      // or fetches. It also holds for a person's approval a plugin that has
+      // Claude or the user install another plugin, so a submitted plugin's
+      // README installs only itself, in the one-line form that
+      // `claude plugin validate --profile directory` advises.
+      lines.push('## What it does', '', DIRECTORY_DISCLOSURE, '');
+      if (plugin.disclosure) lines.push(plugin.disclosure, '');
+      lines.push('## Install', '', 'In Claude Code 2.1.275 or later:', '', '```text', `/plugin install ${plugin.name} --marketplace ${MARKETPLACE_REPO}`, '```', '');
+    } else if (plugin.dependencies.length > 0) {
       lines.push(
         `Its skills refer to skills in ${plugin.dependencies.map((dep) => `\`${dep}\``).join(' and ')}, so installing this plugin from this marketplace installs ${plugin.dependencies.length === 1 ? 'that plugin' : 'those plugins'} too. Installed on its own it still works, and its skills say which plugin ships a skill that is missing.`,
         '',
       );
     }
   }
+  if (!plugin.directory) {
+    lines.push(
+      '## Install',
+      '',
+      'In Claude Code:',
+      '',
+      '```text',
+      `/plugin marketplace add ${MARKETPLACE_REPO}`,
+      `/plugin install ${plugin.name}@${metadata.name}`,
+      '```',
+      '',
+      'The XYO skills build on the companion `ariestools-skills` plugin (`xy-development`, `xy-toolchain`) from `ariestools/ariestools-claude-plugin`.',
+      '',
+    );
+  }
   lines.push(
-    '## Install',
-    '',
-    'In Claude Code:',
-    '',
-    '```text',
-    `/plugin marketplace add ${MARKETPLACE_REPO}`,
-    `/plugin install ${plugin.name}@${metadata.name}`,
-    '```',
-    '',
-    'The XYO skills build on the companion `ariestools-skills` plugin (`xy-development`, `xy-toolchain`) from `ariestools/ariestools-claude-plugin`.',
-    '',
     '## Source',
     '',
     `Rendered from ${metadata.repository} on every release; changes made here are overwritten. Report issues and propose changes there.`,

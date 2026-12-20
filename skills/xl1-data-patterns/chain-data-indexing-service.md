@@ -195,7 +195,7 @@ This is complementary to floor block, not an alternative. The floor decides *whi
 
 ## Exposing Results
 
-The indexer's API is application-specific, but a few patterns recur. Every route — infrastructure routes included — mounts under `/api/*` per [Browser ↔ Service Wiring](browser-service-wiring.md):
+The indexer's API is application-specific, but a few patterns recur. Every route — infrastructure routes included — mounts under `/api/*` per [Browser ↔ Service Wiring](../xl1-patterns/browser-service-wiring.md):
 
 - **Read-mostly endpoints.** `GET /api/balance/:address`, `GET /api/artifact/:id` — straight reads from the in-memory map.
 - **Pagination by index, not by cursor.** Indexer state is a deterministic function of block height, so `?fromBlock=...&toBlock=...` is a natural pagination boundary.
@@ -224,7 +224,7 @@ function startHttpApi(state: IndexerState, port: number) {
 
 Every indexer service **must** expose its progress watermark through a programmatic endpoint. This is not a debugging affordance — it is part of the indexer service contract. Without it, downstream consumers cannot distinguish "still indexing" from "indexer broken," and headless verify scripts have no way to assert that the indexer has *processed* a given block (only that it *could have*). The chain-walk floor (`INDEXER_FLOOR_BLOCK`) is private to the indexer; the progress watermark is public.
 
-The canonical shape mounts under `/api/*` per the [Browser ↔ Service Wiring](browser-service-wiring.md) convention:
+The canonical shape mounts under `/api/*` per the [Browser ↔ Service Wiring](../xl1-patterns/browser-service-wiring.md) convention:
 
 ```ts
 const HEALTHY_LAG_BLOCKS = 10  // tune per network — Sequence typically lags 1–3 blocks
