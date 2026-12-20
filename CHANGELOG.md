@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.53](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.52...v1.1.53) (2026-12-20)
+
+
+### Features
+
+* split chain-data patterns into an xl1-data-patterns skill ([7d0c588](https://github.com/XYOracleNetwork/xyo-skills/commit/7d0c58833cf43ee1d684389b7a22b9518d2cb9fd))
+* split chain-data patterns into an xl1-data-patterns skill ([#176](https://github.com/XYOracleNetwork/xyo-skills/issues/176)) ([b1a7f2b](https://github.com/XYOracleNetwork/xyo-skills/commit/b1a7f2b16ee67ac4698a1e179294664f75f8928c))
+
 ## [1.1.52](https://github.com/XYOracleNetwork/xyo-skills/compare/v1.1.51...v1.1.52) (2026-12-16)
 
 

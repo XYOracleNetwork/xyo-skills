@@ -2,7 +2,7 @@
 name: xl1-patterns
 description: Prescriptive design patterns for XL1 dApps. Covers multi-party dApp architecture principles, browser UX, wallet connection and permission requests, browser-to-service wiring, commit-reveal schemes, in-page datalakes, prediction markets, atomic exchange (multi-party escrow) and fungible tokens. Activates when designing or reviewing a multi-party XL1 dApp's architecture, or when building application-level features on XL1 that require multi-party fairness, atomic asset exchange, client-side chain queries, wallet permissions, token protocols, or dApp UI conventions. (Chain data indexing, the inscription substrate, the Statement Graph and Event Kit wakes live in the xl1-data-patterns skill. Testing, headless verification, and the dApp Definition of Done live in xl1-testing. Headless application contracts live in xl1-dapp-kit.)
 metadata:
-  version: 1.1.52 # x-release-please-version
+  version: 1.1.53 # x-release-please-version
   layer: 6
 ---
 
