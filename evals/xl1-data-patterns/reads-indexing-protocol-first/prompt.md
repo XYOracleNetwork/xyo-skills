@@ -1,6 +1,6 @@
 ---
 description: An indexer request must open the protocol file before the role file, and land on floor block, checkpoints, and finalized semantics.
-tags: [smoke, cascade, xl1-patterns]
+tags: [smoke, cascade, xl1-data-patterns]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

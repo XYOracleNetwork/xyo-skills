@@ -3,7 +3,7 @@ name: xl1-scaffold
 description: Bootstrap a new XL1 application — a single React dApp, a single xl1-service backend, a plain Node.js service/CLI, or a full-stack pnpm monorepo with React + xl1-service + a shared TypeScript library. Activates when the user wants to create, start, bootstrap, initialize, or scaffold a new XL1 project — including when the spec is already concrete (archetype, patterns, network named) and the user wants the scaffold plan laid out before anything runs. Do NOT activate for work in an existing project.
 metadata:
   version: 1.1.52 # x-release-please-version
-  layer: 8
+  layer: 9
 ---
 
 # XL1 Scaffold
@@ -14,10 +14,10 @@ Use this skill **only** when the user is starting a **new** XL1 project. For wor
 
 ## Skill layers
 
-This is **Layer 8** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 9** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
-- **Builds on:** [xl1-testing](../xl1-testing/SKILL.md) (7) for headless verification and the dApp Definition of Done; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (6) for `Runtime: dapp-kit` projects; [xl1-patterns](../xl1-patterns/SKILL.md) (5) for the feature recipes that follow the scaffold; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) for gateway and chain wiring; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) for schema naming and payloads; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2)
-- **Hands off to:** [xl1-build](../xl1-build/SKILL.md) (9) for vague or exploratory requests
+- **Builds on:** [xl1-testing](../xl1-testing/SKILL.md) (8) for headless verification and the dApp Definition of Done; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (7) for `Runtime: dapp-kit` projects; [xl1-patterns](../xl1-patterns/SKILL.md) (6) for the feature recipes that follow the scaffold; [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) for the indexer service; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) for gateway and chain wiring; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) for schema naming and payloads; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2)
+- **Hands off to:** [xl1-build](../xl1-build/SKILL.md) (10) for vague or exploratory requests
 
 ## How to recognize the trigger
 
@@ -301,7 +301,7 @@ For later hosting, follow the shared [deployment conventions](https://github.com
 
 If the dApp introduces its own payload schemas (the default — any custom dApp under a fresh `com.<your-org>.<app>.*` namespace; see [Schema Naming](../xyo-knowledge/best-practices.md#schema-naming)), capture a **sensible floor block** as part of dApp creation and record it in `.env` as `INDEXER_FLOOR_BLOCK`. The agent does this; the user never sees the step. This is part of the dApp Definition of Done — see [dApp Checklist](../xl1-testing/dapp-checklist.md).
 
-The reason: the chain accepts arbitrary bytes for any schema, including before the dApp existed. An indexer that walks from block 0 will (a) waste hours on blocks that provably contain none of the dApp's data and (b) honor pre-deployment matches that cannot be the dApp's data. Capturing a floor makes correctness and performance the default. See [Chain Data Indexing — Floor Block](../xl1-patterns/chain-data-indexing-protocol.md#floor-block) for the full framing.
+The reason: the chain accepts arbitrary bytes for any schema, including before the dApp existed. An indexer that walks from block 0 will (a) waste hours on blocks that provably contain none of the dApp's data and (b) honor pre-deployment matches that cannot be the dApp's data. Capturing a floor makes correctness and performance the default. See [Chain Data Indexing — Floor Block](../xl1-data-patterns/chain-data-indexing-protocol.md#floor-block) for the full framing.
 
 **Anchor the capture to development time, not first publish.** Publish steps are routinely deferred, automated, or skipped, and an "after first publish" rule frequently misses. Capturing during dApp creation is unambiguous and runs every time. Precision isn't the goal — performance optimization is. A few blocks of slack on either side don't matter.
 
@@ -320,7 +320,7 @@ The procedure:
 
 For an **unbounded** dApp — one whose purpose is to index pre-existing schemas (an XL1 transfer indexer, an inscription-substrate indexer, an XRC-20 ledger for an existing token) — set `INDEXER_FLOOR_BLOCK=0` explicitly. The env var is required either way; there is no silent default. State the unbounded choice in the hand-off summary so it's auditable.
 
-Mixed dApps (some bounded schemas, some pre-existing) still set `INDEXER_FLOOR_BLOCK` to the captured head; per-schema floors live in the indexer code per [Chain Data Indexing — Mixed indexers](../xl1-patterns/chain-data-indexing-protocol.md#mixed-indexers--the-escape-hatch). Mixing is the last resort — splitting into separate bounded and unbounded indexer processes is strictly faster.
+Mixed dApps (some bounded schemas, some pre-existing) still set `INDEXER_FLOOR_BLOCK` to the captured head; per-schema floors live in the indexer code per [Chain Data Indexing — Mixed indexers](../xl1-data-patterns/chain-data-indexing-protocol.md#mixed-indexers--the-escape-hatch). Mixing is the last resort — splitting into separate bounded and unbounded indexer processes is strictly faster.
 
 ## Flags reference
 

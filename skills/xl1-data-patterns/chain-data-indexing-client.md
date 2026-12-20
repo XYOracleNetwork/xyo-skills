@@ -8,8 +8,8 @@ How a browser client reads chain data — React hooks, polling intervals, capabi
 - [Chain Data Indexing — Protocol](chain-data-indexing-protocol.md) — schemas, scan strategies, polling concept
 - [Chain Data Indexing — Service](chain-data-indexing-service.md) — the answer for anything beyond ephemeral
 - [Browser Gateway](../xl1-knowledge/gateway-browser.md) — `useProvidedGateway` for gateway access
-- [Browser UX](browser-ux.md) — capability detection, display conventions, lifting state into context
-- [In-Page Data Lakes](in-page-datalakes.md) — read-only browsing without a wallet
+- [Browser UX](../xl1-patterns/browser-ux.md) — capability detection, display conventions, lifting state into context
+- [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md) — read-only browsing without a wallet
 
 ---
 
@@ -217,7 +217,7 @@ For multi-user or durable-state views, neither hook is the answer — see [Chain
 
 ## Capability Detection in Components
 
-A component that *reads* indexed data needs no wallet: public, multi-user views fetch the service indexer's API, and bounded chain reads need only the read-capable gateway. A component that *submits* data needs the write-capable runner. See [Browser UX — Capability-Aware Components](browser-ux.md) for the full pattern.
+A component that *reads* indexed data needs no wallet: public, multi-user views fetch the service indexer's API, and bounded chain reads need only the read-capable gateway. A component that *submits* data needs the write-capable runner. See [Browser UX — Capability-Aware Components](../xl1-patterns/browser-ux.md) for the full pattern.
 
 ```tsx
 function GameHistory() {
@@ -238,13 +238,13 @@ function SubmitMoveButton({ address, payloads }: { address?: XyoAddress; payload
 }
 ```
 
-This split makes the read view available pre-wallet (the same-origin `/api/*` route needs no gateway — see [Browser ↔ Service Wiring](browser-service-wiring.md); bounded chain reads use the in-page gateway in a hybrid `GatewayProvider` + `InPageGatewaysProvider transport="rest"` setup) and gates writes on the wallet.
+This split makes the read view available pre-wallet (the same-origin `/api/*` route needs no gateway — see [Browser ↔ Service Wiring](../xl1-patterns/browser-service-wiring.md); bounded chain reads use the in-page gateway in a hybrid `GatewayProvider` + `InPageGatewaysProvider transport="rest"` setup) and gates writes on the wallet.
 
 ---
 
 ## Display Conventions
 
-Indexed data in browser views is full of hashes and addresses (game IDs, player addresses, transaction hashes). Always clamp them and provide copy-to-clipboard — see [Browser UX — Display Conventions](browser-ux.md) for the rule and reference implementation.
+Indexed data in browser views is full of hashes and addresses (game IDs, player addresses, transaction hashes). Always clamp them and provide copy-to-clipboard — see [Browser UX — Display Conventions](../xl1-patterns/browser-ux.md) for the rule and reference implementation.
 
 ---
 
@@ -267,5 +267,5 @@ Indexed data in browser views is full of hashes and addresses (game IDs, player 
 - [Chain Data Indexing — Protocol](chain-data-indexing-protocol.md) — conceptual rules, scan strategies, schema design
 - [Chain Data Indexing — Service](chain-data-indexing-service.md) — when to graduate from in-browser polling to a real indexer service
 - [Browser Gateway](../xl1-knowledge/gateway-browser.md) — `useProvidedGateway` and the React provider stack
-- [Browser UX](browser-ux.md) — capability detection, display, lifting state
-- [In-Page Data Lakes](in-page-datalakes.md) — read-only browsing without a wallet, broader UX patterns
+- [Browser UX](../xl1-patterns/browser-ux.md) — capability detection, display, lifting state
+- [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md) — read-only browsing without a wallet, broader UX patterns

@@ -401,5 +401,5 @@ The vitest preset's catalog has six installers, all opt-in. Three boot infrastru
 - [Local dev-chain verification](local-chain.md) — transaction/signing verification without the dApp backend.
 - [XL1 dApp Kit](../xl1-dapp-kit/SKILL.md) — vocabulary, ports, hosting, conformance.
 - [Node Gateway](../xl1-knowledge/gateway-node.md) — canonical source construction.
-- [Chain data indexing](../xl1-patterns/chain-data-indexing-protocol.md) — finalized replay and index semantics.
+- [Chain data indexing](../xl1-data-patterns/chain-data-indexing-protocol.md) — finalized replay and index semantics.
 - [dApp Definition of Done](dapp-checklist.md) — the broader completion gate.

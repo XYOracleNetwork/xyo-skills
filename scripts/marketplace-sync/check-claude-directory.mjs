@@ -24,7 +24,14 @@
 //   as "fetch the URL". Passing it does not prove the directory will agree;
 // - text that names an image or font file, or an image type such as a PNG's
 //   MIME type, in a plugin that ships an icon. The directory lets a new plugin
-//   ship only its icon, and refuses even that when its text names an image.
+//   ship only its icon, and refuses even that when its text names an image;
+// - a `/plugin install` command for another plugin. The directory holds for a
+//   person's approval a plugin that has Claude or the user install another
+//   plugin. A plugin's README may install the plugin itself.
+// It also fails a plugin with more than `scanBytes` of non-image text. The
+// directory's scan stops when a plugin holds too much text and then refuses
+// it ("Too much text to check"). It does not publish the limit: a 404 KiB plugin
+// was refused and a 257 KiB one was scanned, so this stays below the smaller.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { argv, exit } from 'node:process'
@@ -34,6 +41,7 @@ import { CLAUDE_PLUGINS } from './claude-plugins.mjs'
 
 export const LIMITS = {
   textBytes: 500 * 1024,
+  scanBytes: 260 * 1024,
   fileBytes: 256 * 1024,
   files: 512,
   readmeWords: 40,
@@ -135,6 +143,17 @@ export function findImageReferences(text) {
   return text.split('\n').flatMap((line, index) => [...line.matchAll(IMAGE_REFERENCE_RE)].map(([match]) => ({ line: index + 1, match })))
 }
 
+const PLUGIN_INSTALL_RE = /\/plugin\s+install\s+([A-Za-z0-9._-]+)[^\n`]*/g
+
+/** `{ line, match, plugin }` for each `/plugin install <plugin>` command in `text`. */
+export function findPluginInstalls(text) {
+  const found = []
+  for (const match of text.matchAll(PLUGIN_INSTALL_RE)) {
+    found.push({ line: text.slice(0, match.index).split('\n').length, match: match[0].trim(), plugin: match[1] })
+  }
+  return found
+}
+
 /**
  * Checks one plugin folder. `entries` are `{ rel, bytes, isSymlink?, text? }`
  * with POSIX paths relative to the folder, and `text` set for text files;
@@ -163,6 +182,10 @@ export function checkPluginFolder({ entries, readme, manifest = null }) {
         errors.push(`${entry.rel}:${line}: names an image or font (\`${match}\`), which the directory refuses in a plugin that ships an icon; reword it`)
       }
     }
+    for (const { line, match, plugin } of findPluginInstalls(entry.text ?? '')) {
+      if (plugin === manifest?.name) continue
+      errors.push(`${entry.rel}:${line}: tells the user to install another plugin (\`${match}\`), which the directory holds for a person's approval; install only this plugin`)
+    }
     // README.md and the manifest are for people and the listing, not for Claude.
     if (entry.rel.startsWith('skills/')) {
       for (const { line, match } of findRemoteInstructions(entry.text ?? '')) {
@@ -173,7 +196,11 @@ export function checkPluginFolder({ entries, readme, manifest = null }) {
   if (Array.isArray(manifest?.dependencies) && manifest.dependencies.length > 0) {
     errors.push('.claude-plugin/plugin.json declares `dependencies`, which the directory accepts only from Verified organizations; declare them in the marketplace entry instead')
   }
-  if (textBytes > LIMITS.textBytes) errors.push(`non-image files hold ${textBytes} bytes together; the limit is ${LIMITS.textBytes}`)
+  if (textBytes > LIMITS.textBytes) {
+    errors.push(`non-image files hold ${textBytes} bytes together; the limit is ${LIMITS.textBytes}`)
+  } else if (textBytes > LIMITS.scanBytes) {
+    errors.push(`non-image files hold ${textBytes} bytes together; above ${LIMITS.scanBytes} the directory's scan may not finish, so split the plugin`)
+  }
   if (entries.length > LIMITS.files) errors.push(`${entries.length} files; the limit is ${LIMITS.files}`)
   if (!entries.some((entry) => entry.rel === 'LICENSE')) errors.push('no LICENSE file')
   if (readme === null) {

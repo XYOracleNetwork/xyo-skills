@@ -2,12 +2,12 @@
 
 Read this pattern when your application needs **persistent, transferable, owned objects on XL1** — the equivalent of Bitcoin's Ordinals. Inscriptions are arbitrary content that has identity, ownership, and a transfer history derived from on-chain BoundWitnesses.
 
-This pattern is the substrate. Higher-layer protocols (fungible tokens, collections, recursive content) compose on top of it. See [Fungible Tokens](fungible-tokens.md) for the canonical example.
+This pattern is the substrate. Higher-layer protocols (fungible tokens, collections, recursive content) compose on top of it. See [Fungible Tokens](../xl1-patterns/fungible-tokens.md) for the canonical example.
 
 **Builds on:**
 - [Declarative Payloads, Structural Authorship](../xyo-knowledge/best-practices.md) — the foundational decomposition this pattern exploits
 - [Chain Data Indexing](chain-data-indexing-protocol.md) — schema-based payload submission and read models
-- [In-Page Data Lakes](in-page-datalakes.md) — read-only browse without a wallet
+- [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md) — read-only browse without a wallet
 - [Gateway](../xl1-knowledge/gateway.md) — `connection.viewer.finalization` for finalized state, `connection.viewer.block` for block reads (on-chain payloads only)
 - [Datalakes](../xl1-knowledge/datalakes.md) — off-chain payload storage referenced by on-chain hash
 
@@ -323,7 +323,7 @@ async function applySubstrateBlock(state: IndexerState, block: SignedHydratedBlo
 }
 ```
 
-Each ref keeps a hash paired with its own transaction's signer — **not** a `hash → signer` map. A map collapses repeated hashes: when two transactions in a block carry a byte-identical payload, the last writer wins, one event is lost, and the surviving one can be credited to the wrong signer. The datalake returns bodies with missing hashes omitted and no ordering guarantee, so apply order comes from the refs, never from the fetched array. This is the same per-transaction pairing as [Commit-Reveal — Binding Commits to Identity](commit-reveal.md#binding-commits-to-identity). The schema filter in pass 1 keeps the datalake `get` call narrow to substrate-relevant payloads only.
+Each ref keeps a hash paired with its own transaction's signer — **not** a `hash → signer` map. A map collapses repeated hashes: when two transactions in a block carry a byte-identical payload, the last writer wins, one event is lost, and the surviving one can be credited to the wrong signer. The datalake returns bodies with missing hashes omitted and no ordering guarantee, so apply order comes from the refs, never from the fetched array. This is the same per-transaction pairing as [Commit-Reveal — Binding Commits to Identity](../xl1-patterns/commit-reveal.md#binding-commits-to-identity). The schema filter in pass 1 keeps the datalake `get` call narrow to substrate-relevant payloads only.
 
 ### A note on `tx.from` vs `transfer.from`
 
@@ -487,7 +487,7 @@ Anyone can run this against the chain plus a datalake holding the bodies — the
 
 ### Read-only without a wallet
 
-Wrap the dApp in `InPageGatewaysProvider transport="rest"` + `GatewayProvider` ([In-Page Data Lakes](in-page-datalakes.md)). The ownership ledger is a multi-user derived view, so the indexer runs in the companion [service](chain-data-indexing-service.md) and the browser reads it with a relative `fetch('/api/…')`, which needs no wallet. The in-page gateway (`useProvidedGateway()`'s `defaultGateway`) covers bounded chain lookups — a single transaction, a block — and the dApp's datalake viewer returns one inscription's body by hash, so inscriptions, transfers, and ownership are all browsable for unauthenticated visitors.
+Wrap the dApp in `InPageGatewaysProvider transport="rest"` + `GatewayProvider` ([In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md)). The ownership ledger is a multi-user derived view, so the indexer runs in the companion [service](chain-data-indexing-service.md) and the browser reads it with a relative `fetch('/api/…')`, which needs no wallet. The in-page gateway (`useProvidedGateway()`'s `defaultGateway`) covers bounded chain lookups — a single transaction, a block — and the dApp's datalake viewer returns one inscription's body by hash, so inscriptions, transfers, and ownership are all browsable for unauthenticated visitors.
 
 ---
 
@@ -618,7 +618,7 @@ Use the extension when multi-party attestation is the *point* of the artifact. F
 
 The inscription substrate is general-purpose. Specific application protocols layer on top by defining additional event schemas under `network.xyo.ordinal.*` whose content carries application semantics:
 
-- **[Fungible Tokens](fungible-tokens.md)** — BRC-20-style deploy/mint/transfer, where deploys are inscriptions claiming a ticker and mints/transfers are events
+- **[Fungible Tokens](../xl1-patterns/fungible-tokens.md)** — BRC-20-style deploy/mint/transfer, where deploys are inscriptions claiming a ticker and mints/transfers are events
 - **Collections / parent-child inscriptions** — an inscription whose content references another inscription's ID, with the indexer materializing the relationship
 - **Delegations / leases** — an event schema that grants a third party authority to transfer on the owner's behalf for a bounded time
 

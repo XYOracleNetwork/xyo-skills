@@ -29,7 +29,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] **No Ethereum JSON-RPC method names anywhere.** XL1 is not an EVM chain. `grep -rE "\b(eth|net|web3|personal|engine)_[a-zA-Z]+\b" src/` returns nothing — these namespaces are defined by the Ethereum spec and do not exist on the XL1 gateway. Replace any hits with XL1 viewer/runner equivalents (`eth_getBalance` → `viewer.account.balance.accountBalance(...)`, `eth_blockNumber` → `viewer.block.currentBlockNumber()`, `eth_sendTransaction` → `gateway.addPayloadsToChain(...)` / `gateway.send(...)`, etc.)
 - [ ] **No Ethereum SDKs imported for chain access.** `grep -rE "from ['\"](ethers|viem|web3|@ethersproject|@walletconnect)" src/` returns nothing — these libraries speak the Ethereum JSON-RPC protocol and will not work against XL1, regardless of configuration. Use `@xyo-network/xl1-sdk` instead. (Address compatibility via shared BIP44 derivation is the *only* thing XL1 borrows from Ethereum.)
 
-**Source:** [Gateway](../xl1-knowledge/gateway.md), [Gateway — Never Issue Raw RPC Calls](../xl1-knowledge/gateway.md#never-issue-raw-rpc-calls), [Gateway — Durable submission](../xl1-knowledge/gateway.md#durable-submission), [Browser Gateway](../xl1-knowledge/gateway-browser.md), [Chain Data Indexing — Service § Signer Indexers](../xl1-patterns/chain-data-indexing-service.md#signer-indexers)
+**Source:** [Gateway](../xl1-knowledge/gateway.md), [Gateway — Never Issue Raw RPC Calls](../xl1-knowledge/gateway.md#never-issue-raw-rpc-calls), [Gateway — Durable submission](../xl1-knowledge/gateway.md#durable-submission), [Browser Gateway](../xl1-knowledge/gateway-browser.md), [Chain Data Indexing — Service § Signer Indexers](../xl1-data-patterns/chain-data-indexing-service.md#signer-indexers)
 
 ---
 
@@ -99,7 +99,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] The indexer fails closed when `INDEXER_FLOOR_BLOCK` is missing — no implicit floor of `0`
 - [ ] Each environment (mainnet, sequence, devnet) has its own `.env` with its own captured floor — no reuse across chains
 
-**Source:** [Chain Data Indexing — Floor Block](../xl1-patterns/chain-data-indexing-protocol.md#floor-block), [Chain Data Indexing — Service](../xl1-patterns/chain-data-indexing-service.md)
+**Source:** [Chain Data Indexing — Floor Block](../xl1-data-patterns/chain-data-indexing-protocol.md#floor-block), [Chain Data Indexing — Service](../xl1-data-patterns/chain-data-indexing-service.md)
 
 ---
 
@@ -114,7 +114,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] **Multi-user derived views (game history, leaderboards, market listings) read the companion service's index** via relative `fetch('/api/…')` — not a browser chain walk. The in-page gateway serves only bounded lookups — a transaction by hash, a block by number, the finalized head — with off-chain payloads fetched from the dApp's datalake by hash. Any browser-side block walk that remains (a `blockByNumber` / `blocksByNumber` loop in the app package) is labelled prototype-only and bounded below at `VITE_INDEXER_FLOOR_BLOCK`
 - [ ] Wallet-gated components (submit move, create game) check for a granted account and write capability before rendering action controls
 
-**Source:** [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md), [Chain Data Indexing — Client](../xl1-patterns/chain-data-indexing-client.md), [Browser ↔ Service Wiring](../xl1-patterns/browser-service-wiring.md), [Browser Gateway](../xl1-knowledge/gateway-browser.md)
+**Source:** [In-Page Data Lakes](../xl1-patterns/in-page-datalakes.md), [Chain Data Indexing — Client](../xl1-data-patterns/chain-data-indexing-client.md), [Browser ↔ Service Wiring](../xl1-patterns/browser-service-wiring.md), [Browser Gateway](../xl1-knowledge/gateway-browser.md)
 
 ---
 
@@ -141,7 +141,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] Multi-party flows derive distinct signers (`derivePath('0')`, `derivePath('1')`, …) and build one runner per signer
 - [ ] The script reads back through `connection.viewer` after submission, and fetches the off-chain bodies from the dApp's datalake by the tx's `payload_hashes` — confirming the chain accepted the tx and the data shape is correct. This proves the **chain edge**; if the UI also reads from a service surface, see the next two items
 - [ ] If the dApp exposes derived state through a service (REST API, GraphQL, WebSocket — anything the UI calls that is not directly `connection.viewer`), the verification script also reads back through that service surface. **Do not synthesize derived state via direct hash lookups (datalake `get(hashes)`, `viewer.block.payloadsByHash`) in the verify script** — that proves the agent can do the indexer's job, not that the indexer is doing it. The whole point of the service round-trip is to exercise the path the UI exercises
-- [ ] Before declaring "the service is just behind, not buggy," the script asserts BOTH `viewer.finalization.headNumber() ≥ blockContaining(txHash)` AND `indexer.lastIndexedBlock ≥ blockContaining(txHash)` (read from the indexer's progress endpoint — see [Chain Data Indexing — Service § Progress Endpoint](../xl1-patterns/chain-data-indexing-service.md#progress-endpoint)). If both watermarks are past the tx block and the service still returns empty, that is a bug. "Sequence is slow" is not a valid explanation when both watermarks have advanced
+- [ ] Before declaring "the service is just behind, not buggy," the script asserts BOTH `viewer.finalization.headNumber() ≥ blockContaining(txHash)` AND `indexer.lastIndexedBlock ≥ blockContaining(txHash)` (read from the indexer's progress endpoint — see [Chain Data Indexing — Service § Progress Endpoint](../xl1-data-patterns/chain-data-indexing-service.md#progress-endpoint)). If both watermarks are past the tx block and the service still returns empty, that is a bug. "Sequence is slow" is not a valid explanation when both watermarks have advanced
 - [ ] `confirmSubmittedTransaction` calls pass explicit options for non-local networks (e.g., `{ attempts: 30, delay: 10_000 }` for Sequence) — defaults time out before finalization
 - [ ] The seed phrase is input to the script (a CI secret, a secret manager, or a prompt); never hard-coded, logged, committed, or echoed to console
 - [ ] Script defaults to a non-mainnet network (e.g., `XL1_NETWORK=sequence`) — explicit override required to point at mainnet
@@ -168,7 +168,7 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] Clients use **application ports** / documented status — not a one-off shadow REST schema as the protocol
 - [ ] Effect journal / crash recovery expectations are met or explicitly out of scope with reason
 - [ ] If event-driven: wake ≠ durable event ≠ subscription cursor ([Events and wakes](../xl1-dapp-kit/events-and-wakes.md))
-- [ ] If receiving Event Kit wakes: the public URL uses `createActiveSourceWakeHttpHostAdapter` (grant + active D-005 subscription, pre-auth rate limiter, size caps, deadline) and only admits; reducers run in a separate worker draining `WakeQueue` ([Authenticated Wake Delivery](../xl1-patterns/authenticated-wake-delivery.md))
+- [ ] If receiving Event Kit wakes: the public URL uses `createActiveSourceWakeHttpHostAdapter` (grant + active D-005 subscription, pre-auth rate limiter, size caps, deadline) and only admits; reducers run in a separate worker draining `WakeQueue` ([Authenticated Wake Delivery](../xl1-data-patterns/authenticated-wake-delivery.md))
 - [ ] The evidence produced is stated as its runner label (`model` / `deterministic` / `node` / `browser` / `local-xl1` / `local-datalake` / `sequence` / `mainnet`) and L-level; local green (L5 or below) is not hosted (L6/L7) or production (L9) qualification ([Conformance](../xl1-dapp-kit/conformance.md))
 - [ ] Local chain automation uses [dapp-kit vitest `local-xl1`](local-chain-dapp-kit-vitest.md) when specs need a vitest-owned chain
 
@@ -234,4 +234,4 @@ Gate 1 always applies. Walk this checklist (Gate 2) when the project is a dApp. 
 - [ ] Vocabulary schemas live under a namespace you control (`com.<org>.*`), not `network.xyo.*`
 - [ ] Statement Graph version matches its composers' peer ranges (`~0.5.x` while Event Kit 2.2 / Service Kit 0.2 peer `^0.5`); pre-fold-4 checkpoints are deleted or rescanned
 
-**Source:** [Statement Graph](../xl1-patterns/statement-graph.md)
+**Source:** [Statement Graph](../xl1-data-patterns/statement-graph.md)

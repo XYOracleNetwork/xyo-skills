@@ -29,10 +29,10 @@ Before accepting or rejecting a proposed payload schema name or namespace, **rea
 
 ## Skill layers
 
-This is **Layer 3** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 3** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
 - **Builds on:** `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — build/lint/test tooling; coding principles, Git, testing, workflow
-- **Hands off to:** [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — when the work runs on the XL1 chain (blocks, transactions, gateway, datalakes); [xl1-patterns](../xl1-patterns/SKILL.md) (5) — when building application features on XL1; [xl1-build](../xl1-build/SKILL.md) (9) — when the user wants to build something on XL1 but has not specified what
+- **Hands off to:** [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — when the work runs on the XL1 chain (blocks, transactions, gateway, datalakes); [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) — when indexing chain data or building on the inscription substrate, the Statement Graph or Event Kit wakes; [xl1-patterns](../xl1-patterns/SKILL.md) (6) — when building application features on XL1; [xl1-build](../xl1-build/SKILL.md) (10) — when the user wants to build something on XL1 but has not specified what
 
 ## Table of Contents
 

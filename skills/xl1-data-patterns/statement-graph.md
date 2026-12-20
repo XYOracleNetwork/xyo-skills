@@ -232,7 +232,7 @@ Actor hosts (`-engine-actor`):
 **Use when** you need signed, independently replayable relationship data shared across indexers (identity graphs, capability grants, presence/succession, stewardship edges).
 
 **Do not use when:**
-- You need **owned transferable artifacts** → [Inscription Substrate](inscription-substrate.md) / [XRC-20](fungible-tokens.md).
+- You need **owned transferable artifacts** → [Inscription Substrate](inscription-substrate.md) / [XRC-20](../xl1-patterns/fungible-tokens.md).
 - You need a **dedicated append-only application event family** that is not a relationship graph (e.g. match settlements) — keep a product-specific event schema; still reuse finalized ordering discipline.
 - You expect the substrate to implement **authz / exclusivity / global truth** — those are view policies or other patterns.
 

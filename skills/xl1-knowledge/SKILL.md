@@ -16,10 +16,10 @@ When you need to look up exact type definitions, install the relevant `@xyo-netw
 
 ## Skill layers
 
-This is **Layer 4** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 4** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
 - **Builds on:** [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) — protocol primitives (payloads, bound witnesses, modules, accounts, wallets); `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — build tooling (`@ariestools/toolchain`, ESLint, TypeScript config, Vitest) and coding conventions (TypeScript, Git, testing, workflow)
-- **Hands off to:** [xl1-patterns](../xl1-patterns/SKILL.md) (5) — when building application features, including the Statement Graph (append-only signed relationship claims, `@xyo-network/xl1-statement-graph-*`) and other application substrates that are not core chain; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (6) — when adopting the portable headless application contracts (`@xyo-network/dapp-kit*`); [xl1-testing](../xl1-testing/SKILL.md) (7) — when verifying chain interactions against a local chain or Sequence; [xl1-scaffold](../xl1-scaffold/SKILL.md) (8) — when starting a new XL1 project
+- **Hands off to:** [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) — when indexing chain data or building on an application substrate that is not core chain: the inscription substrate, the Statement Graph (append-only signed relationship claims, `@xyo-network/xl1-statement-graph-*`) or Event Kit wakes; [xl1-patterns](../xl1-patterns/SKILL.md) (6) — when building application features; [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (7) — when adopting the portable headless application contracts (`@xyo-network/dapp-kit*`); [xl1-testing](../xl1-testing/SKILL.md) (8) — when verifying chain interactions against a local chain or Sequence; [xl1-scaffold](../xl1-scaffold/SKILL.md) (9) — when starting a new XL1 project
 
 ## Payload schema and identity rules
 
