@@ -16,7 +16,7 @@ description: >
   of Done gate, required before reporting any XL1 dApp work complete.
 metadata:
   version: 1.1.52 # x-release-please-version
-  layer: 7
+  layer: 8
 ---
 
 # XL1 Testing
@@ -30,10 +30,10 @@ the full procedure.
 
 ## Skill layers
 
-This is **Layer 7** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-patterns` (5) → `xl1-dapp-kit` (6) → `xl1-testing` (7) → `xl1-scaffold` (8) → `xl1-build` (9).
+This is **Layer 8** of the XYO skill stack: `xy-development` (1) → `xy-toolchain` (2) → `xyo-knowledge` (3) → `xl1-knowledge` (4) → `xl1-data-patterns` (5) → `xl1-patterns` (6) → `xl1-dapp-kit` (7) → `xl1-testing` (8) → `xl1-scaffold` (9) → `xl1-build` (10).
 
-- **Builds on:** [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (6) — when the project uses `@xyo-network/dapp-kit*` / `xl1.dapp.json`; [xl1-patterns](../xl1-patterns/SKILL.md) (5) — the dApp patterns and architecture principles the Definition of Done checks; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — chain, gateway, SDK, and the network endpoints under test; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) — protocol primitives; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — Vitest layout, `@ariestools/vitest-config`, `xy test` / `xy retest`; testing and workflow conventions, including the generic Definition of Done
-- **Hands off to:** [xl1-scaffold](../xl1-scaffold/SKILL.md) (8) — when starting a new XL1 project, which wires these verification paths in from the start; [xl1-build](../xl1-build/SKILL.md) (9) — when the build request is still vague
+- **Builds on:** [xl1-dapp-kit](../xl1-dapp-kit/SKILL.md) (7) — when the project uses `@xyo-network/dapp-kit*` / `xl1.dapp.json`; [xl1-patterns](../xl1-patterns/SKILL.md) (6) — the dApp patterns and architecture principles the Definition of Done checks; [xl1-data-patterns](../xl1-data-patterns/SKILL.md) (5) — the chain data indexing it checks; [xl1-knowledge](../xl1-knowledge/SKILL.md) (4) — chain, gateway, SDK, and the network endpoints under test; [xyo-knowledge](../xyo-knowledge/SKILL.md) (3) — protocol primitives; `xy-toolchain` and `xy-development` from [ariestools-skills](https://github.com/ariestools/ariestools-skills) (1–2) — Vitest layout, `@ariestools/vitest-config`, `xy test` / `xy retest`; testing and workflow conventions, including the generic Definition of Done
+- **Hands off to:** [xl1-scaffold](../xl1-scaffold/SKILL.md) (9) — when starting a new XL1 project, which wires these verification paths in from the start; [xl1-build](../xl1-build/SKILL.md) (10) — when the build request is still vague
 
 ## [dApp Definition of Done](dapp-checklist.md)
 

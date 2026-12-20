@@ -401,7 +401,7 @@ for (let n = lastSeenBlock + 1; n <= head; n++) {
 }
 ```
 
-This is the same engine that drives Strategy 1 below — see [Polling for New Data](#polling-for-new-data) for the React/incremental version. For multi-player dApps, the walk runs in the [service indexer](chain-data-indexing-service.md) and the browser reads its `/api/*` results, paired with a local payload store for immediate UI updates — see [In-Page Data Lakes — dApp State Management](in-page-datalakes.md).
+This is the same engine that drives Strategy 1 below — see [Polling for New Data](#polling-for-new-data) for the React/incremental version. For multi-player dApps, the walk runs in the [service indexer](chain-data-indexing-service.md) and the browser reads its `/api/*` results, paired with a local payload store for immediate UI updates — see [In-Page Data Lakes — dApp State Management](../xl1-patterns/in-page-datalakes.md).
 
 **Why not `RestDataLakeViewer.next({ allowedSchemas })`?** The datalake is a content-addressed blob store, not a queryable index. Remote XL1 datalakes do not implement cursor pagination, so `.next()` returns an unbounded scan with no chain context (no block number, no signer, no finalization guarantee) and silently scales poorly. Iterate the chain to find what to look for, then read the datalake by hash — see [Datalakes — How to read](../xl1-knowledge/datalakes.md).
 

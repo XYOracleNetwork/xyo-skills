@@ -265,7 +265,7 @@ const bodies = hashes.length > 0 ? await dataLake.get(hashes) : []
 // validate each body before use — see Datalakes — How to read (trust boundary)
 ```
 
-This is the canonical shape for indexer block walks — one combined datalake fetch per block instead of one per transaction. See also [Chain Data Indexing — Step 3](../xl1-patterns/chain-data-indexing-protocol.md#step-3-query-by-schema) for the full recipe (incremental walks, read models, scan strategies).
+This is the canonical shape for indexer block walks — one combined datalake fetch per block instead of one per transaction. See also [Chain Data Indexing — Step 3](../xl1-data-patterns/chain-data-indexing-protocol.md#step-3-query-by-schema) for the full recipe (incremental walks, read models, scan strategies).
 
 ### Transaction Queries — `connection.viewer.transaction`
 
@@ -346,7 +346,7 @@ await stream.stop()
 | Hot `on('nextBlock'…)` | Shared live timeline — late subscribers miss history; may emit `gap` when lag exceeds `maxCatchUp` |
 | Poll `finalization.headNumber()` alone | Head watermark only — still need ordered block reads to process payloads |
 
-Also available: `buildFinalizedBlockStream({ blocks, finalization }, options?)` and provider `SimpleFinalizedBlockStream`. See [Chain Data Indexing — Service](../xl1-patterns/chain-data-indexing-service.md#finalized-block-stream) for indexer wiring.
+Also available: `buildFinalizedBlockStream({ blocks, finalization }, options?)` and provider `SimpleFinalizedBlockStream`. See [Chain Data Indexing — Service](../xl1-data-patterns/chain-data-indexing-service.md#finalized-block-stream) for indexer wiring.
 
 ### Chain ID — `connection.viewer.chainId` / `.block.chainId`
 

@@ -3,7 +3,7 @@
 Read this pattern when scaffolding any XL1 dApp where a React app talks to a companion HTTP service (the default monorepo layout: `packages/app` + `packages/service`). It names the prescriptive defaults — port pair, API base path, dev proxy, prod topology — that the scaffold templates already wire up. The point is to give the agent and the user a single answer for "how does the browser reach the service?" rather than a per-project re-decision that drifts into CORS complexity.
 
 **Builds on:**
-- [Chain Data Indexing — Service](chain-data-indexing-service.md) — the long-running indexer that's the most common reason a dApp has a service in the first place
+- [Chain Data Indexing — Service](../xl1-data-patterns/chain-data-indexing-service.md) — the long-running indexer that's the most common reason a dApp has a service in the first place
 - [Browser UX](browser-ux.md) — how the React side renders results from service calls
 
 ---
@@ -155,6 +155,6 @@ Treat this as the exception, not the default. If you find yourself reaching for 
 
 ## Cross-References
 
-- [Chain Data Indexing — Service](chain-data-indexing-service.md) — the most common service shape in an XL1 dApp; mounts its routes under `/api/*` like everything else
+- [Chain Data Indexing — Service](../xl1-data-patterns/chain-data-indexing-service.md) — the most common service shape in an XL1 dApp; mounts its routes under `/api/*` like everything else
 - [Browser UX](browser-ux.md) — how the app side consumes service responses
 - [dApp Definition of Done — Browser ↔ Service Wiring](../xl1-testing/dapp-checklist.md) — the completion-gate items derived from this pattern

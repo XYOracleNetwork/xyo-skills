@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { addReferenceNote, assignSkills, CLAUDE_PLUGINS, mergeReferences, replaceSkillLinks } from './marketplace-sync/claude-plugins.mjs'
-import { checkPluginFolder, findImageReferences, findRemoteInstructions, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
+import { checkPluginFolder, findImageReferences, findPluginInstalls, findRemoteInstructions, findSecretReads, isSecretName, LIMITS } from './marketplace-sync/check-claude-directory.mjs'
 import { SUNSET_SKILL, sunsetFiles } from './marketplace-sync/sunset.mjs'
 import { isRedirectStub, parseMetadata } from './skill-layers.mjs'
 
@@ -123,7 +123,7 @@ test('mergeReferences joins and sorts the skills each plugin ships', () => {
   assert.deepEqual([...merged], [['p', ['b']], ['q', ['a', 'z']]])
 })
 
-test('addReferenceNote goes under the title, names plugins, and never mentions a URL', () => {
+test('addReferenceNote goes under the title, names skills but no plugin, and never mentions a URL', () => {
   const content = '---\nname: a\n---\n\n# Title\n\nBody\n'
   assert.equal(addReferenceNote({ content, references: new Map() }), content)
   assert.equal(addReferenceNote({ content, references: new Map([['pack', []]]) }), content)
@@ -132,7 +132,8 @@ test('addReferenceNote goes under the title, names plugins, and never mentions a
   const lines = out.split('\n')
   assert.equal(lines[4], '# Title')
   assert.equal(lines[5], '')
-  assert.match(lines[6], /^> \*\*Other skills\.\*\* .* refers to `b-other`, `b-skill` \(plugin `plugin-b`\); `solo`\.$/)
+  assert.match(lines[6], /^> \*\*Other skills\.\*\* .* refers to `b-other`, `b-skill`, `solo`\.$/)
+  assert.doesNotMatch(out, /plugin|install/i)
   assert.deepEqual(findRemoteInstructions(out), [])
   assert.throws(() => addReferenceNote({ content: 'no title', references }), /no `# ` title/)
 })
@@ -292,3 +293,28 @@ test('sunsetFiles names every directory plugin, ships no image, and passes the d
   assert.ok(entries.every(({ rel }) => rel === 'LICENSE' || /\.(?:md|json)$/.test(rel)))
   assert.deepEqual(checkPluginFolder({ entries, readme: files['README.md'], manifest }).errors, [])
 })
+
+test('findPluginInstalls finds plugin install commands, not other uses of the words', () => {
+  const matches = (text) => findPluginInstalls(text).map(({ match }) => match)
+  assert.deepEqual(matches('```text\n/plugin marketplace add o/r\n/plugin install p@m\n```'), ['/plugin install p@m'])
+  assert.deepEqual(findPluginInstalls('/plugin install p --marketplace o/r').map(({ plugin }) => plugin), ['p'])
+  assert.deepEqual(findPluginInstalls('a\nrun `/plugin install x`').map(({ line }) => line), [2])
+  assert.deepEqual(matches('If the wallet extension is installed, the plugin works. pnpm install'), [])
+})
+
+test('checkPluginFolder refuses plugin install commands and text past the scan budget', () => {
+  const readme = 'word '.repeat(LIMITS.readmeWords)
+  const base = [{ rel: 'LICENSE', bytes: 1 }, { rel: 'README.md', bytes: readme.length, text: readme }]
+  const manifest = { name: 'self' }
+  const own = checkPluginFolder({ entries: [...base, { rel: 'skills/a/SKILL.md', bytes: 1, text: '/plugin install self --marketplace o/r' }], readme, manifest }).errors
+  assert.deepEqual(own, [])
+  const install = checkPluginFolder({ entries: [...base, { rel: 'skills/a/SKILL.md', bytes: 1, text: 'run /plugin install other@m' }], readme, manifest }).errors
+  assert.equal(install.length, 1)
+  assert.match(install[0], /^skills\/a\/SKILL\.md:1: tells the user to install another plugin/)
+  const fits = checkPluginFolder({ entries: [...base, { rel: 'skills/a/a.md', bytes: LIMITS.scanBytes / 2 - 1024 }, { rel: 'skills/a/b.md', bytes: LIMITS.scanBytes / 2 - 1024 }], readme }).errors
+  assert.deepEqual(fits, [])
+  const big = checkPluginFolder({ entries: [...base, { rel: 'skills/a/a.md', bytes: LIMITS.scanBytes / 2 }, { rel: 'skills/a/b.md', bytes: LIMITS.scanBytes / 2 }], readme }).errors
+  assert.equal(big.length, 1)
+  assert.match(big[0], /scan may not finish, so split the plugin/)
+})
+

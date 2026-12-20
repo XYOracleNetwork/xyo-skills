@@ -23,7 +23,7 @@ Statement Graph grants + D-005 handshake
 
 `drainEventKitWakeQueue` claims bounded work (`maxItems`, `maxDurationMs`), synthesizes a stable event with `synthesizeEventKitAdmittedWake`, appends it durably, requests each declared subscription wake, and only then acks the Event Kit lease; a failure releases it. It drains Durable `WakeQueue` work only — Best Effort hints stay in Event Kit's own inbox and snapshot worker. Wake ranges stay scheduling hints: resume from your own durable source checkpoint, verify source finality or interval completion independently, and never compare Ethereum heights or interval positions with XL1 heights.
 
-Detail for JWT, grants, the handshake, sources, delivery modes, and `wakeId` vs `jti`: [Authenticated Wake Delivery](../xl1-patterns/authenticated-wake-delivery.md).
+Detail for JWT, grants, the handshake, sources, delivery modes, and `wakeId` vs `jti`: [Authenticated Wake Delivery](../xl1-data-patterns/authenticated-wake-delivery.md).
 
 ## Anti-patterns
 

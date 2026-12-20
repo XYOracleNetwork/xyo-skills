@@ -2,12 +2,12 @@
 
 Read this pattern when building a fungible token on XL1 in the style of Bitcoin's BRC-20 — open ticker registration, capped mints, address-to-address transfers, and an off-chain ledger derived from on-chain events.
 
-This pattern is a direct application layer on top of the [Inscription Substrate](inscription-substrate.md). The substrate provides identity, ownership, and finality; XRC-20 adds the rules that turn inscription events into fungible balances.
+This pattern is a direct application layer on top of the [Inscription Substrate](../xl1-data-patterns/inscription-substrate.md). The substrate provides identity, ownership, and finality; XRC-20 adds the rules that turn inscription events into fungible balances.
 
 **Builds on:**
-- [Inscription Substrate](inscription-substrate.md) — artifacts, events, content-addressed IDs, finalization-only replay
+- [Inscription Substrate](../xl1-data-patterns/inscription-substrate.md) — artifacts, events, content-addressed IDs, finalization-only replay
 - [Declarative Payloads, Structural Authorship](../xyo-knowledge/best-practices.md) — the rule that the actor is always the BoundWitness signer
-- [Chain Data Indexing](chain-data-indexing-protocol.md) — payload submission, schema-filtered queries
+- [Chain Data Indexing](../xl1-data-patterns/chain-data-indexing-protocol.md) — payload submission, schema-filtered queries
 
 ---
 
@@ -17,7 +17,7 @@ XRC-20 builds on ordinal IDs and burn derivation, which retain their prescribed 
 
 BRC-20 is a fungible-token convention layered on Bitcoin Ordinals. It works by inscribing JSON of three shapes — `deploy`, `mint`, `transfer` — and letting off-chain indexers derive ticker definitions and balances from those inscriptions in canonical order. The Bitcoin chain orders the inscriptions; it does not interpret them.
 
-XL1's substrate gives us the same property. We can layer an XRC-20 protocol on top of the [Inscription Substrate](inscription-substrate.md) with one strict simplification: because XL1 has explicit signed BoundWitnesses, **transfer is a single step**, not the awkward two-step (inscribe-intent, then send-the-sat) that BRC-20 requires to compensate for Bitcoin's UTXO model. This is the central improvement over BRC-20.
+XL1's substrate gives us the same property. We can layer an XRC-20 protocol on top of the [Inscription Substrate](../xl1-data-patterns/inscription-substrate.md) with one strict simplification: because XL1 has explicit signed BoundWitnesses, **transfer is a single step**, not the awkward two-step (inscribe-intent, then send-the-sat) that BRC-20 requires to compensate for Bitcoin's UTXO model. This is the central improvement over BRC-20.
 
 ---
 
@@ -108,7 +108,7 @@ None of these payloads carry a `from`. The actor is always the BoundWitness sign
 
 ## Pinned Sentinel Addresses
 
-XRC-20 uses two sentinels per operation, following the [Destination as Protocol](chain-data-indexing-protocol.md#destination-as-protocol--a-native-xl1-pattern) pattern. Operations are submitted with a single `Transfer` payload whose `transfers` map carries both:
+XRC-20 uses two sentinels per operation, following the [Destination as Protocol](../xl1-data-patterns/chain-data-indexing-protocol.md#destination-as-protocol--a-native-xl1-pattern) pattern. Operations are submitted with a single `Transfer` payload whose `transfers` map carries both:
 
 ```ts
 import type { Payload } from '@xyo-network/sdk'
@@ -207,7 +207,7 @@ The indexer enforces that the signer's balance is sufficient at the moment the t
 
 ## Step 5: Build the Indexer (Dual-Pass)
 
-The XRC-20 indexer composes with the substrate indexer. Reuse the [Inscription Substrate](inscription-substrate.md) replay loop for the substrate pass; the token pass is a second handler on the same block iteration.
+The XRC-20 indexer composes with the substrate indexer. Reuse the [Inscription Substrate](../xl1-data-patterns/inscription-substrate.md) replay loop for the substrate pass; the token pass is a second handler on the same block iteration.
 
 ### State shape
 
@@ -314,7 +314,7 @@ function safeBigInt(decimal: string): bigint | undefined {
 
 ### Wiring into the substrate replay
 
-Add `TokenDeploySchema`, `TokenMintSchema`, and `TokenTransferSchema` to the substrate's pass-1 schema filter (`SUBSTRATE_SCHEMAS`) so `substrateRefs` lists their hashes and `fetchBodies` fetches their off-chain bodies from the datalake too — no gateway read returns them. Then, in pass 3 of the substrate's per-block apply (`applySubstrateBlock` in the [Replay loop](inscription-substrate.md#replay-loop)), add discriminated dispatch on the token schemas. The loop walks the block's ordered refs — not the fetched bodies — and each ref carries the signer of the transaction that listed it, so authorship discipline applies uniformly and two identical mints in one block are two events:
+Add `TokenDeploySchema`, `TokenMintSchema`, and `TokenTransferSchema` to the substrate's pass-1 schema filter (`SUBSTRATE_SCHEMAS`) so `substrateRefs` lists their hashes and `fetchBodies` fetches their off-chain bodies from the datalake too — no gateway read returns them. Then, in pass 3 of the substrate's per-block apply (`applySubstrateBlock` in the [Replay loop](../xl1-data-patterns/inscription-substrate.md#replay-loop)), add discriminated dispatch on the token schemas. The loop walks the block's ordered refs — not the fetched bodies — and each ref carries the signer of the transaction that listed it, so authorship discipline applies uniformly and two identical mints in one block are two events:
 
 ```ts
 for (const { hash, signer } of refs) {
@@ -381,9 +381,9 @@ The "drop" pattern is intentional and matches BRC-20: the chain accepted these p
 | Need to expose the indexer over RPC? | Wrap as an XYO diviner module ([Module System](../xyo-knowledge/modules.md)); query payloads return `TickerRecord` or balance lookups |
 | Multiple competing indexers? | Encouraged. Determinism guarantees they converge given the same finalized stream — disagreement is a bug in one of them, not a protocol question |
 | Want per-block snapshots / historical balance queries? | Persist `(blockHeight, address, tick) -> balance` deltas during replay. Out of scope for v1; layered on later |
-| dApp wants to show "user X's XRC-20 activity" without running a global indexer? | Use the dual-sentinel pattern — `accountBalanceHistory(userAddress)` filtered for transactions hitting `XRC20_SENTINEL` returns every XRC-20 op the user submitted ([Scan Strategies §4](chain-data-indexing-protocol.md#strategy-4-sentinel-transfer-typically-backward)) |
+| dApp wants to show "user X's XRC-20 activity" without running a global indexer? | Use the dual-sentinel pattern — `accountBalanceHistory(userAddress)` filtered for transactions hitting `XRC20_SENTINEL` returns every XRC-20 op the user submitted ([Scan Strategies §4](../xl1-data-patterns/chain-data-indexing-protocol.md#strategy-4-sentinel-transfer-typically-backward)) |
 | Need a chain-native list of every XRC-20 protocol invocation? | `accountBalanceHistory(XRC20_SENTINEL)` — the static sentinel collects every `Transfer` from any user submitting an XRC-20 op |
-| Want fast "list all holders of a ticker"? | Add a per-ticker `holders: Set<XyoAddress>` side-index inside the global indexer ([Scan Strategies §3](chain-data-indexing-protocol.md#strategy-3-indexer-maintained-per-address-side-index-forward-iteration)) |
+| Want fast "list all holders of a ticker"? | Add a per-ticker `holders: Set<XyoAddress>` side-index inside the global indexer ([Scan Strategies §3](../xl1-data-patterns/chain-data-indexing-protocol.md#strategy-3-indexer-maintained-per-address-side-index-forward-iteration)) |
 | Need to stop further mints (cap reached, founder pause)? | Out of v1 scope. Either let `max` exhaust naturally or define a dedicated event schema (`network.xyo.ordinal.token.freeze`) |
 
 ---
@@ -392,9 +392,9 @@ The "drop" pattern is intentional and matches BRC-20: the chain accepted these p
 
 A complete XRC-20 stack on XL1 is:
 
-1. The [Inscription Substrate](inscription-substrate.md) — provides identity, ownership, finality discipline
+1. The [Inscription Substrate](../xl1-data-patterns/inscription-substrate.md) — provides identity, ownership, finality discipline
 2. The three XRC-20 schemas defined in this document
-3. A diviner that runs the dual-pass replay over finalized blocks, driven by `finalizedBlockStreamFromGateway` with a `{ hash, number }` checkpoint ([Inscription Substrate — Polling cadence](inscription-substrate.md#polling-cadence))
+3. A diviner that runs the dual-pass replay over finalized blocks, driven by `finalizedBlockStreamFromGateway` with a `{ hash, number }` checkpoint ([Inscription Substrate — Polling cadence](../xl1-data-patterns/inscription-substrate.md#polling-cadence))
 4. A read-only browse UI ([In-Page Data Lakes](in-page-datalakes.md)) that queries the diviner for tickers and balances
 5. A wallet-gated UI for deploy / mint / transfer that submits via `addPayloadsToChain`
 

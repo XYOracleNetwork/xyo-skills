@@ -8,12 +8,13 @@ This pack owns the **XYO / XL1 domain layers**. Layers 1–2 (`xy-development`, 
 
 | Layer | Skill | Covers | Source |
 |-------|-------|--------|--------|
-| 10 | `xyo-sub-protocol` | One root `WHITEPAPER.md` and a worked example for every sub-protocol, with package boundaries for implemented protocols (Statement Graph) | this repo |
-| 9 | `xl1-build` | Planning wizard — refines a vague build request into a concrete dApp spec | this repo |
-| 8 | `xl1-scaffold` | Bootstrap new XL1 apps (React dApp, xl1-service backend, Node service, monorepo; dapp-kit runtime route) | this repo |
-| 7 | `xl1-testing` | dApp Definition of Done gate, local dev-chain, headless testnet verification, browser-mode tests, unattended wallet CLI | this repo |
-| 6 | `xl1-dapp-kit` | Headless application contracts — `xl1.dapp.json`, ports, effects/recovery, hosting | this repo |
-| 5 | `xl1-patterns` | Architecture principles, commit-reveal, indexing, inscriptions, Statement Graph, Event Kit wakes, tokens | this repo |
+| 11 | `xyo-sub-protocol` | One root `WHITEPAPER.md` and a worked example for every sub-protocol, with package boundaries for implemented protocols (Statement Graph) | this repo |
+| 10 | `xl1-build` | Planning wizard — refines a vague build request into a concrete dApp spec | this repo |
+| 9 | `xl1-scaffold` | Bootstrap new XL1 apps (React dApp, xl1-service backend, Node service, monorepo; dapp-kit runtime route) | this repo |
+| 8 | `xl1-testing` | dApp Definition of Done gate, local dev-chain, headless testnet verification, browser-mode tests, unattended wallet CLI | this repo |
+| 7 | `xl1-dapp-kit` | Headless application contracts — `xl1.dapp.json`, ports, effects/recovery, hosting | this repo |
+| 6 | `xl1-patterns` | Architecture principles, browser UX and wallet, commit-reveal, prediction markets, atomic exchange, tokens | this repo |
+| 5 | `xl1-data-patterns` | Chain data indexing, inscription substrate, Statement Graph, Event Kit wakes | this repo |
 | 4 | `xl1-knowledge` | XL1 chain, datalakes, gateway (`FinalizedBlockStream`), browser wallet | this repo |
 | 3 | `xyo-knowledge` | XYO payloads, bound witnesses, modules, identity | this repo |
 | 2 | `xy-toolchain` | @ariestools/toolchain, ESLint, TypeScript config, Vitest | **[ariestools-skills](https://github.com/ariestools/ariestools-skills)** (redirect stub here, Skills.sh only) |
@@ -55,7 +56,7 @@ Browse and install through your coding agent's built-in skill marketplace.
 /plugin install xyo-skills
 ```
 
-In the Claude marketplace the XYO skills come as several plugins: XYO XL1 Knowledge (`xyo-xl1-knowledge`), XL1 Patterns (`xl1-patterns`), XL1 dApp Workflow (`xl1-dapp-workflow`) and XL1 Scaffold (`xl1-scaffold`). `xyo-skills` installs all of them. To take only part of the set, install one of those plugins instead; that also installs the plugins its skills link to.
+In the Claude marketplace the XYO skills come as several plugins: XYO XL1 Knowledge (`xyo-xl1-knowledge`), XL1 Data Patterns (`xl1-data-patterns`), XL1 Patterns (`xl1-patterns`), XL1 dApp Workflow (`xl1-dapp-workflow`) and XL1 Scaffold (`xl1-scaffold`). `xyo-skills` installs all of them. To take only part of the set, install one of those plugins instead; that also installs the plugins its skills link to.
 
 ##### Claude Desktop app
 
@@ -145,7 +146,7 @@ Run from the root of your project. Skills are written into your agent's project-
 
 ```shell
 # XYO / XL1 domain layers: name the skills, never the whole pack
-npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol -y
+npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-data-patterns --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol -y
 # Base layers (required companion): install last
 npx skills add ariestools/ariestools-skills --skill '*' -y
 ```
@@ -161,7 +162,7 @@ In XY/XYO repos that already use `@ariestools/toolchain`, prefer `pnpm xy skills
 Installs into your home directory (e.g. `~/.claude/skills/`) so the skills are available across every project on your machine.
 
 ```shell
-npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol -g -y
+npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-data-patterns --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol -g -y
 npx skills add ariestools/ariestools-skills --skill '*' -g -y
 ```
 
@@ -170,7 +171,7 @@ npx skills add ariestools/ariestools-skills --skill '*' -g -y
 - **Windows:** Skills.sh defaults to symlinking, which on Windows requires either Developer Mode or running your terminal as Administrator. The easier fix is to add `--copy`, which copies files instead. Keep the same order:
 
   ```shell
-  npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol --copy -y
+  npx skills add XYOracleNetwork/xyo-skills --skill xyo-knowledge --skill xl1-knowledge --skill xl1-data-patterns --skill xl1-patterns --skill xl1-testing --skill xl1-dapp-kit --skill xl1-scaffold --skill xl1-build --skill xyo-sub-protocol --copy -y
   npx skills add ariestools/ariestools-skills --skill "*" --copy -y
   ```
 

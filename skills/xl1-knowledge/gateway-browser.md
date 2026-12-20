@@ -105,7 +105,7 @@ To follow finalized blocks inside a browser system, subclass `Xl1FinalizedBlockA
 - Scheduling is off by default: call `runOnce()` / `wake()`, or enable the inherited periodic scheduling.
 - A continuity failure (`FinalizedBlockStreamDesyncError`) is terminal for that actor instance.
 
-The browser realm does not change the indexing rule: multi-user derived views still come from the companion service's `/api/*` index — see [Chain Data Indexing — Client](../xl1-patterns/chain-data-indexing-client.md#when-browser-indexing-is-wrong).
+The browser realm does not change the indexing rule: multi-user derived views still come from the companion service's `/api/*` index — see [Chain Data Indexing — Client](../xl1-data-patterns/chain-data-indexing-client.md#when-browser-indexing-is-wrong).
 
 ### Anti-patterns
 
