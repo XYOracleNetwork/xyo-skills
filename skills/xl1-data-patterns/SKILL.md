@@ -2,7 +2,7 @@
 name: xl1-data-patterns
 description: Prescriptive patterns for XL1 chain data. Covers chain data indexing (the protocol rules, browser-side reads and long-running indexer services), the inscription substrate for owned, transferable on-chain artifacts, Statement Graph relationship claims, and Event Kit authenticated wake delivery. Activates when retrieving, filtering or watching application data on XL1, building an indexer service, designing ownable artifacts or a substrate for token protocols, recording signed relationship graphs (bindings, grants, approvals, membership), or waking a sleepable host with wallet-JWT wakes. (Application patterns built on this data, such as commit-reveal, prediction markets, atomic exchange, fungible tokens and wallet UX, live in the xl1-patterns skill.)
 metadata:
-  version: 1.1.52 # x-release-please-version
+  version: 1.1.53 # x-release-please-version
   layer: 5
 ---
 
